@@ -129,13 +129,10 @@ main {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   transition: transform var(--motion-fast) var(--ease);
-}
-
-.topbar.is-hidden {
-  transform: translateY(calc(-100% - var(--space-3)));
 }
 
 .topbar .toggle {
@@ -482,12 +479,11 @@ a:not(.travel-card):hover {
   text-decoration-color: currentColor;
 }
 
-a:is([href^="http://"], [href^="https://"]) {
+a:is([href^="http://"], [href^="https://"]), .home-contact a {
   color: var(--main);
 }
 
-a:is([href^="http://"], [href^="https://"]):not(.travel-card)::after,
-.intro a::after {
+a:is([href^="http://"], [href^="https://"]):not(.travel-card)::after, .home-contact a::after {
   content: "\2197";
   display: inline-block;
   margin-left: 0.15em;
@@ -608,6 +604,10 @@ a:is([href^="http://"], [href^="https://"]):not(.travel-card):hover::after,
 }
 
 @media (max-width: 640px) {
+  .topbar.is-hidden {
+    transform: translateY(calc(-100% - var(--space-3)));
+  }
+
   .site {
     padding: 0 1.125rem var(--space-7);
   }

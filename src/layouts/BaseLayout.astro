@@ -6,6 +6,7 @@ import { getPosts, postUrl } from '../lib/posts';
 
 interface Props {
   title?: string;
+  wide?: boolean;
   description?: string;
   image?: ImageMetadata;
   type?: 'website' | 'article';
@@ -13,6 +14,7 @@ interface Props {
 
 const {
   title,
+  wide = false,
   description = SITE.description,
   image = SITE.socialImage,
   type = 'website',
@@ -61,14 +63,13 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
     </script>
   </head>
   <body>
-    <div class="site">
+    <div class:list={["site", { "site-home": wide }]}>
       <header class="topbar">
         <nav class="menu" aria-label="주요 메뉴">
           <a href="/" aria-current={isActive('/') ? 'page' : undefined}>홈</a>
           <a href="/about/" aria-current={isActive('/about/') ? 'page' : undefined}>소개</a>
           <a href="/posts/" aria-current={isActive('/posts/') ? 'page' : undefined}>글</a>
           <a href="/travel/" aria-current={isActive('/travel/') ? 'page' : undefined}>여행</a>
-          <a href="/photos/" aria-current={isActive('/photos/') ? 'page' : undefined}>사진</a>
         </nav>
 
         <nav class="toggle" aria-label="토글 버튼">
@@ -255,8 +256,14 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       });
 
       const header = document.querySelector<HTMLElement>('.topbar');
+      const mobileHeader = matchMedia('(max-width: 640px)');
       let lastY = scrollY;
+      mobileHeader.addEventListener('change', () => {
+        header?.classList.remove('is-hidden');
+        lastY = scrollY;
+      });
       addEventListener('scroll', () => {
+        if (!mobileHeader.matches) return;
         const currentY = scrollY;
         if (Math.abs(currentY - lastY) < 12) return;
         header?.classList.toggle('is-hidden', currentY > 64 && currentY > lastY);
