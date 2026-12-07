@@ -115,6 +115,10 @@
   border-top: 1px solid var(--line-soft);
 }
 
+.home-post-list li:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
 .home-post-list a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -205,7 +209,6 @@
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Intrinsic image ratios produce a masonry layout without cropping or layout JS. */
@@ -231,7 +234,7 @@
   display: block;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding: 0;
   border: 0;
   background: var(--paper);
@@ -261,7 +264,6 @@
   width: fit-content;
   max-width: calc(100% - 1.25rem);
   padding: 0.3rem 0.5rem;
-  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text-soft);
   font-size: 0.625rem;

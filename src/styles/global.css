@@ -50,7 +50,7 @@
   --line: #4a4a4a;
   --line-soft: #303030;
 
-  --main: #8eacff;
+  --main: #4580ff;
   --main-bright: #b2c5ff;
   --main-softer: color-mix(in srgb, var(--main) 30%, transparent);
   --highlight: color-mix(in srgb, var(--main) 26%, transparent);
