@@ -62,9 +62,9 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       })();
     </script>
   </head>
-  <body>
-    <div class:list={["site", { "site-home": wide }]}>
-      <header class="topbar">
+  <body class:list={{ 'home-page': wide }}>
+    <header class:list={["topbar", { "topbar-home": wide }]}>
+      <div class:list={["site", "topbar-inner", { "site-home": wide }]}>
         <nav class="menu" aria-label="주요 메뉴">
           <a href="/" aria-current={isActive('/') ? 'page' : undefined}>홈</a>
           <a href="/about/" aria-current={isActive('/about/') ? 'page' : undefined}>소개</a>
@@ -85,8 +85,10 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
             </span>
           </button>
         </nav>
-      </header>
+      </div>
+    </header>
 
+    <div class:list={["site", { "site-home": wide }]}>
       <main>
         <slot />
       </main>

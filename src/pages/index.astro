@@ -8,7 +8,7 @@ import { SITE } from '../consts';
 import { formatDate, getPosts, postUrl } from '../lib/posts';
 import '../styles/home.css';
 
-const posts = (await getPosts()).slice(0, 5);
+const posts = (await getPosts()).slice(0, 3);
 const gallerySizes = '(max-width: 480px) calc(100vw - 2.25rem), (max-width: 900px) calc((100vw - 3.75rem) / 2), (max-width: 1680px) calc((100vw - 32rem) / 2), 584px';
 const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) => {
   const source = photoAsset(file);

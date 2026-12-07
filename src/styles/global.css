@@ -57,6 +57,15 @@
   --highlight-soft: color-mix(in srgb, var(--main) 12%, transparent);
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -102,10 +111,6 @@ input {
   padding: var(--space-6) var(--space-5) 3.5rem;
 }
 
-main {
-  padding-top: var(--space-7);
-}
-
 .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -124,15 +129,23 @@ main {
   position: sticky;
   top: 0;
   z-index: 100;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
+  padding: var(--space-5) 0;
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   transition: transform var(--motion-fast) var(--ease);
+}
+
+.topbar .topbar-inner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: 0;
+}
+
+.topbar .topbar-inner.site-home {
+  padding-block: 0;
 }
 
 .topbar .toggle {

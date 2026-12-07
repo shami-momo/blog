@@ -3,10 +3,6 @@
   padding: 1.5rem clamp(1.5rem, 3.4vw, 4rem) 2rem;
 }
 
-.site-home main {
-  padding-top: 2.5rem;
-}
-
 .home-layout {
   display: grid;
   grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
@@ -15,14 +11,9 @@
 }
 
 .home-sidebar {
-  position: sticky;
-  top: 6.5rem;
   min-width: 0;
-  max-height: calc(100dvh - 8rem);
   overflow-y: auto;
   scrollbar-width: none;
-  padding-bottom: 3rem;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
 }
 
 .home-sidebar::-webkit-scrollbar {
@@ -87,7 +78,7 @@
 }
 
 .home-posts {
-  margin-top: 3.75rem;
+  margin-top: 2.5rem;
 }
 
 .home-section-heading {
@@ -106,7 +97,7 @@
 .home-section-heading > a {
   flex-shrink: 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .home-section-heading > a:hover,
@@ -146,16 +137,46 @@
   color: var(--main);
 }
 
-.home-side-links {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 1.75rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 .home-gallery {
   min-width: 0;
+}
+
+@media (min-width: 901px) {
+  .home-page {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .home-page > .site-home {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .site-home > main {
+    height: 100%;
+    padding-top: 0;
+  }
+
+  .home-layout {
+    height: 100%;
+  }
+
+  .home-sidebar,
+  .home-gallery {
+    min-height: 0;
+    height: 100%;
+    max-height: none;
+  }
+
+  .home-gallery {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .home-gallery::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .home-gallery-heading {
@@ -180,9 +201,9 @@
 }
 
 .home-photo-count {
-  margin-left: 0.5rem;
+  margin-left: 0.25rem;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -210,6 +231,7 @@
   display: block;
   width: 100%;
   overflow: hidden;
+  border-radius: var(--radius-md);
   padding: 0;
   border: 0;
   background: var(--paper);
@@ -222,7 +244,13 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--radius-md);
+  transition: transform 240ms var(--ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-photo-trigger:hover img {
+    transform: scale(1.035);
+  }
 }
 
 .home-photo-caption {
@@ -264,9 +292,6 @@
 }
 
 @media (max-width: 900px) {
-  .site-home main {
-    padding-top: 1.5rem;
-  }
 
   .home-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -274,11 +299,7 @@
   }
 
   .home-sidebar {
-    position: static;
-    max-height: none;
     overflow: visible;
-    padding-bottom: 0;
-    mask-image: none;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1.5rem 2.5rem;

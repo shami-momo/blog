@@ -12,7 +12,6 @@ interface Trip {
   start: string;
   end: string;
   url?: string;
-  emoji?: string;
   description?: string;
   countries?: string[];
   prefectures?: string[];
@@ -150,7 +149,7 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
                         )}
                       </span>
                       <span class="travel-card-content">
-                        <span class="travel-card-title">{trip.title}<span class="travel-card-icon">{trip.emoji ?? '✈️'}</span></span>
+                        <span class="travel-card-title">{trip.title}</span>
                         {trip.description && <span class="travel-card-description">{trip.description}</span>}
                       </span>
                       {trip.url && (

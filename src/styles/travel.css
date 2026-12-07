@@ -239,10 +239,6 @@ a.travel-card:hover {
   letter-spacing: -0.02em;
 }
 
-.travel-card-icon {
-  margin-left: 0.2rem;
-}
-
 .travel-card-description {
   color: var(--muted);
   font-size: 0.875rem;
