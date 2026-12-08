@@ -1,6 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css");
 
+@font-face {
+  font-family: 'BigBlueTerm';
+  src: url('/src/assets/fonts/BigBlue_TerminalPlus.TTF') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
@@ -55,15 +63,6 @@
   --main-softer: color-mix(in srgb, var(--main) 30%, transparent);
   --highlight: color-mix(in srgb, var(--main) 26%, transparent);
   --highlight-soft: color-mix(in srgb, var(--main) 12%, transparent);
-}
-
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
 }
 
 * {

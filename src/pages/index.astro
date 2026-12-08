@@ -41,7 +41,7 @@ const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) 
       <section class="home-posts" aria-labelledby="recent-posts-title">
         <div class="home-section-heading">
           <h2 id="recent-posts-title">최근 글</h2>
-          <a href="/posts/">모든 글 <span aria-hidden="true">↗</span></a>
+          <a href="/posts/">모든 글 →</a>
         </div>
         <ol class="home-post-list">
           {posts.map((post) => (
@@ -54,6 +54,10 @@ const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) 
           ))}
         </ol>
       </section>
+      <div class="home-side-links home-side-links-desktop">
+        <span>© {new Date().getFullYear()} {SITE.title}</span>
+        <a href="https://github.com/shami-momo/blog">Source</a>
+      </div>
     </div>
 
     <details class="home-gallery" aria-labelledby="home-gallery-title">
@@ -85,6 +89,10 @@ const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) 
         ))}
       </ol>
     </details>
+    <div class="home-side-links home-side-links-mobile">
+      <span>© {new Date().getFullYear()} {SITE.title}</span>
+      <a href="https://github.com/shami-momo/blog">Source</a>
+    </div>
   </div>
   <PhotoLightbox />
 </BaseLayout>

@@ -33,11 +33,10 @@
 .home-intro h1 {
   margin: 0.25rem 0 1.75rem;
   color: var(--main);
-  font-family: var(--font-mono);
-  font-size: clamp(2.5rem, 3.5vw, 3.5rem);
+  font-size: 2.5rem;
+  font-family: "BigBlueTerm";
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.075em;
 }
 
 .home-intro h1 span {
@@ -79,6 +78,19 @@
 
 .home-posts {
   margin-top: 2.5rem;
+}
+
+.home-side-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.home-side-links-mobile {
+  display: none;
 }
 
 .home-section-heading {
@@ -145,15 +157,24 @@
   min-width: 0;
 }
 
+.home-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.home-page > .site-home {
+  min-height: 0;
+}
+
 @media (min-width: 901px) {
-  .home-page {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    height: 100dvh;
+  .home-sidebar {
+    display: flex;
+    flex-direction: column;
   }
 
   .home-page > .site-home {
-    min-height: 0;
     padding-bottom: 0;
   }
 
@@ -184,7 +205,6 @@
 }
 
 .home-gallery-heading {
-  margin-bottom: 1.25rem;
   list-style: none;
   pointer-events: none;
 }
@@ -215,7 +235,7 @@
 .home-photo-grid {
   columns: 2;
   column-gap: 0.75rem;
-  margin: 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
   line-height: 0;
@@ -234,7 +254,6 @@
   display: block;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-sm);
   padding: 0;
   border: 0;
   background: var(--paper);
@@ -266,6 +285,8 @@
   padding: 0.3rem 0.5rem;
   background: var(--bg);
   color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-style: italic;
   font-size: 0.625rem;
   line-height: 1.5;
   opacity: 0;
@@ -287,17 +308,16 @@
     grid-template-columns: 280px minmax(0, 1fr);
     gap: 2.5rem;
   }
-
-  .home-intro h1 {
-    font-size: 2.75rem;
-  }
 }
 
 @media (max-width: 900px) {
+  .home-page > .site-home {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 
   .home-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 3rem;
   }
 
   .home-sidebar {
@@ -318,6 +338,15 @@
 }
 
 @media (max-width: 640px) {
+  .home-side-links-desktop {
+    display: none;
+  }
+
+  .home-side-links-mobile {
+    display: flex;
+    margin-top: 0;
+  }
+
   .home-gallery-heading {
     min-height: 44px;
     align-items: center;
@@ -337,20 +366,12 @@
     display: block;
   }
 
-  .home-intro h1 {
-    font-size: 3rem;
-  }
-
   .home-bio {
     max-width: 28rem;
   }
 
   .home-posts {
     margin-top: 2.5rem;
-  }
-
-  .home-side-links {
-    margin-top: 1.25rem;
   }
 
   .home-photo-grid {

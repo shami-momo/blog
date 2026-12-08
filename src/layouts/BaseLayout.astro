@@ -93,7 +93,7 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
         <slot />
       </main>
 
-      <footer class="footer">
+      {currentPath !== '/' && <footer class="footer">
         <span>© {new Date().getFullYear()} {SITE.title}</span>
         <button
           class="tadashikunai"
@@ -104,7 +104,7 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
           🌸✋
         </button>
         <a class="site-copyright" href="https://github.com/shami-momo/blog">Source</a>
-      </footer>
+      </footer>}
     </div>
 
     <dialog class="site-search modal-surface" id="siteSearch" aria-label="글 검색">
