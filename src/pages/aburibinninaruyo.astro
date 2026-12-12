@@ -30,26 +30,27 @@ const chartDatasets = [
 
 <BaseLayout title="애니메이션" description="지금까지 본 애니메이션 목록">
   <article>
-    <header class="page-header">
+    <header class="page-header entry-appear">
       <h1>애니메이션</h1>
     </header>
 
     <div class="content">
-      <h2>애니 <span class="text-highlight">{anime.length}편</span>이나 본 오타쿠</h2>
+      <h2 class="entry-appear" style="--entry-order: 1">애니 <span class="text-highlight">{anime.length}편</span>이나 본 오타쿠</h2>
 
       <StackedBarChart
         id="animeYearChart"
+        entryOrder={2}
         caption="연도별 시청 작품 수"
         labels={chartData.map(({ year }) => year)}
         datasets={chartDatasets}
         unit="편"
-        links={chartData.map(({ year }) => `#${yearId(year)}`)}
+        links={chartData.map(({ year }) => grouped.has(year) ? `#${yearId(year)}` : '')}
         height="20rem"
       />
 
-      <h2>이런 작품들을 봤어요.</h2>
+      <h2 class="entry-appear" style="--entry-order: 3">시청 목록</h2>
 
-      <div class="anime-controls">
+      <div class="anime-controls entry-appear" style="--entry-order: 4">
         <div class="anime-search-row">
           <label class="visually-hidden" for="animeSearch">작품 제목 검색</label>
           <input id="animeSearch" class="anime-search" type="search" placeholder="작품 제목 검색" autocomplete="off" />
@@ -66,7 +67,7 @@ const chartDatasets = [
         <p id="animeFilterStatus" class="anime-filter-status" aria-live="polite">전체 {anime.length}편 중 {anime.length}편</p>
       </div>
 
-      <div class="anime-groups">
+      <div class="anime-groups entry-appear" style="--entry-order: 5">
         {[...grouped].map(([year, items]) => (
           <section id={yearId(year)} class="anime-year-section" aria-labelledby={`${yearId(year)}-title`}>
             <h3 id={`${yearId(year)}-title`} class="anime-year">{year}</h3>
@@ -81,7 +82,7 @@ const chartDatasets = [
             </ul>
           </section>
         ))}
-        <p class="anime-empty" hidden>해당하는 작품이 없어요. 필터나 검색어를 바꿔봐요.</p>
+        <p class="anime-empty" hidden>해당하는 작품이 없습니다.</p>
       </div>
     </div>
   </article>
@@ -110,6 +111,9 @@ const chartDatasets = [
         if (!item.hidden) visible += 1;
       });
       sections.forEach((section) => { section.hidden = !section.querySelector('.anime-card:not([hidden])'); });
+      if (sections.some((section) => section.hidden && `#${section.id}` === location.hash)) {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
       if (status) status.textContent = `전체 ${items.length}편 중 ${visible}편`;
       if (empty) empty.hidden = visible > 0;
       if (reset) reset.hidden = filter === 'all' && !query;
@@ -121,12 +125,21 @@ const chartDatasets = [
       update();
     }));
     search?.addEventListener('input', update);
-    reset?.addEventListener('click', () => {
+    const resetFilters = () => {
       filter = 'all';
       if (search) search.value = '';
       buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === 'all')));
       update();
+    };
+    reset?.addEventListener('click', () => {
+      resetFilters();
       search?.focus();
+    });
+    addEventListener('hashchange', () => {
+      const section = sections.find((item) => item.hidden && `#${item.id}` === location.hash);
+      if (!section) return;
+      resetFilters();
+      section.scrollIntoView();
     });
   </script>
 </BaseLayout>

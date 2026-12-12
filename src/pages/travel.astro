@@ -50,24 +50,26 @@ const mapData = JSON.stringify({
     clickable: level.score >= 3,
   })),
 }).replaceAll('<', '\\u003c');
-const days = new Set<string>();
-const yearlyDaySets = new Map<string, { japan: Set<string>; abroad: Set<string> }>();
+const days = new Map<string, 'japan' | 'abroad'>();
 for (const trip of trips) {
   const cursor = new Date(`${trip.start}T00:00:00Z`);
   const end = new Date(`${trip.end}T00:00:00Z`);
   const region = trip.countries?.includes('JP') ? 'japan' : 'abroad';
   while (cursor <= end) {
     const date = cursor.toISOString().slice(0, 10);
-    const year = date.slice(0, 4);
-    const yearly = yearlyDaySets.get(year) ?? { japan: new Set<string>(), abroad: new Set<string>() };
-    days.add(date);
-    yearly[region].add(date);
-    yearlyDaySets.set(year, yearly);
+    if (region === 'japan' || !days.has(date)) days.set(date, region);
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
 }
-const yearlyDays = [...yearlyDaySets]
-  .map(([year, yearly]) => ({ year, japan: yearly.japan.size, abroad: yearly.abroad.size }))
+const yearlyCounts = new Map<string, { japan: number; abroad: number }>();
+for (const [date, region] of days) {
+  const year = date.slice(0, 4);
+  const counts = yearlyCounts.get(year) ?? { japan: 0, abroad: 0 };
+  counts[region] += 1;
+  yearlyCounts.set(year, counts);
+}
+const yearlyDays = [...yearlyCounts]
+  .map(([year, counts]) => ({ year, ...counts }))
   .toSorted((a, b) => a.year.localeCompare(b.year));
 const travelChartDatasets = [
   { label: '일본', data: yearlyDays.map(({ japan }) => japan), color: '--main-bright' },
@@ -79,15 +81,16 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
 
 <BaseLayout title="여행" description="지금까지 다녀온 여행들">
   <article>
-    <header class="page-header">
+    <header class="page-header entry-appear">
       <h1>여행</h1>
     </header>
 
     <div class="content">
-      <h2>지금까지 여행을 떠난 날은 <span class="text-highlight">{days.size}일</span>.</h2>
+      <h2 class="entry-appear" style="--entry-order: 1">지금까지 여행을 떠난 날은 <span class="text-highlight">{days.size}일</span>.</h2>
 
       <StackedBarChart
         id="travelYearChart"
+        entryOrder={2}
         caption="연도별 여행 일수"
         labels={yearlyDays.map(({ year }) => year)}
         datasets={travelChartDatasets}
@@ -95,14 +98,14 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
         height="17rem"
       />
 
-      <h2>방문한 국가는 <span class="text-highlight">{countries.size}곳</span>.</h2>
-      <figure aria-label="방문한 나라를 표시한 세계 지도">
+      <h2 class="entry-appear" style="--entry-order: 3">방문한 국가는 <span class="text-highlight">{countries.size}곳</span>.</h2>
+      <figure class="entry-appear" style="--entry-order: 4" aria-label="방문한 나라를 표시한 세계 지도">
         <div class="map-wrap" set:html={worldMap}></div>
         <span class="map-attribution">Map adapted from <a href="https://simplemaps.com/resources/svg-world">Simplemaps</a>.</span>
       </figure>
 
-      <h2>방문한 일본의 현은 <span class="text-highlight">{visitedPrefectures.length}곳</span>.</h2>
-      <figure aria-label="방문 경험 단계별로 표시한 일본 지도">
+      <h2 class="entry-appear" style="--entry-order: 5">방문한 일본의 현은 <span class="text-highlight">{visitedPrefectures.length}곳</span>.</h2>
+      <figure class="entry-appear" style="--entry-order: 6" aria-label="방문 경험 단계별로 표시한 일본 지도">
         <div class="map-wrap" set:html={japanMap}></div>
         <figcaption>
           <p class="keikenchi-summary">경현치・<span class="keikenchi-value">{keikenchi}점</span></p>
@@ -118,9 +121,9 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
 
       <script type="application/json" id="travelMapData" set:html={mapData}></script>
 
-      <h2>이런 여행들을 했어요.</h2>
+      <h2 class="entry-appear" style="--entry-order: 7">이런 여행들을 했어요.</h2>
 
-      <div id="travelList" class="travel-list-root">
+      <div id="travelList" class="travel-list-root entry-appear" style="--entry-order: 8">
         {[...grouped].map(([year, yearTrips]) => (
           <section class="travel-year-section" aria-labelledby={`year-${year}`}>
             <h3 id={`year-${year}`} class="travel-year">{year}</h3>
@@ -197,14 +200,22 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
       const fragment = document.createDocumentFragment();
 
       document.querySelectorAll<HTMLElement>('#travelList .travel-year-section').forEach((section) => {
-        const cards = [...section.querySelectorAll<HTMLElement>('.travel-card')]
-          .filter((card) => (card.dataset[field]?.split('|') ?? []).includes(value));
-        if (!cards.length) return;
+        const heading = section.querySelector('h3');
+        const list = section.querySelector('.travel-year-list');
+        if (!heading || !list) return;
+        const items = [...list.children].filter((item) => {
+          const card = item.querySelector<HTMLElement>('.travel-card');
+          return card?.dataset[field]?.split('|').includes(value);
+        });
+        if (!items.length) return;
 
-        const clone = section.cloneNode(true) as HTMLElement;
-        clone.removeAttribute('aria-labelledby');
-        clone.querySelector('h3')?.removeAttribute('id');
-        clone.querySelector('.travel-year-list')?.replaceChildren(...cards.map((card) => card.parentElement!.cloneNode(true)));
+        const clone = section.cloneNode(false) as HTMLElement;
+        const headingClone = heading.cloneNode(true) as HTMLElement;
+        const listClone = list.cloneNode(false) as HTMLElement;
+        headingClone.id = `popup-${heading.id}`;
+        clone.setAttribute('aria-labelledby', headingClone.id);
+        listClone.append(...items.map((item) => item.cloneNode(true)));
+        clone.append(headingClone, listClone);
         fragment.append(clone);
       });
 

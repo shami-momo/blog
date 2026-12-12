@@ -8,13 +8,13 @@ const posts = await getPosts();
 
 <BaseLayout title="글" description="공부하며 쓴 글들">
   <article>
-    <header class="page-header">
+    <header class="page-header entry-appear">
       <h1>글</h1>
     </header>
 
     <ol class="post-list large">
-      {posts.map((post) => (
-        <li>
+      {posts.map((post, index) => (
+        <li class="entry-appear" style={`--entry-order: ${index + 1}`}>
           <a class="post-list-entry" href={postUrl(post)}>
             <span>{post.data.title}</span>
             {post.data.tags.length > 0 && <span class="post-list-tags">{post.data.tags.join(' · ')}</span>}
@@ -24,7 +24,7 @@ const posts = await getPosts();
       ))}
     </ol>
 
-    <div class="content">
+    <div class="content entry-appear" style={`--entry-order: ${posts.length + 1}`}>
       <h2>발표·교육 자료</h2>
       <ul>
         <li>지구과학II 별빛너머 모의고사 <a href="https://drive.google.com/file/d/1miJYRRXLxX9d23r0SudA1yvqeBO3qeKQ/view?usp=sharing">PDF</a></li>

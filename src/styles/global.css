@@ -13,6 +13,8 @@
   color-scheme: light;
 
   --content-width: 720px;
+  --site-width: calc(var(--content-width) + var(--space-7));
+  --home-width: 1200px;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -105,9 +107,27 @@ input {
 
 .site {
   width: 100%;
-  max-width: calc(var(--content-width) + var(--space-7));
+  max-width: var(--site-width);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) 3.5rem;
+  padding: var(--space-7) var(--space-5) 3.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site > main {
+    animation: page-appear 120ms ease-out;
+  }
+
+  .entry-appear:not(:focus-within, :target, :has(:target)) {
+    animation: content-appear 240ms var(--ease) calc(min(var(--entry-order, 0), 12) * 32ms) backwards;
+  }
+}
+
+@keyframes page-appear {
+  from { opacity: 0; }
+}
+
+@keyframes content-appear {
+  from { opacity: 0; translate: 0 8px; }
 }
 
 .visually-hidden {
@@ -128,11 +148,12 @@ input {
   position: sticky;
   top: 0;
   z-index: 100;
-  padding: var(--space-5) 0;
+  padding: var(--space-3) 0;
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   transition: transform var(--motion-fast) var(--ease);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .topbar .topbar-inner {
@@ -143,8 +164,24 @@ input {
   padding-block: 0;
 }
 
-.topbar .topbar-inner.site-home {
-  padding-block: 0;
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  :is(.from-home, .to-home) .topbar-inner {
+    animation: topbar-width 250ms cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  .to-home .topbar-inner {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes topbar-width {
+  from {
+    max-width: min(100%, var(--home-width));
+  }
+
+  to {
+    max-width: var(--site-width);
+  }
 }
 
 .topbar .toggle {
@@ -162,42 +199,21 @@ input {
   align-items: center;
   gap: var(--space-4);
   color: var(--muted);
-  font-size: 0.9375rem;
 }
 
 .topbar .menu a {
-  position: relative;
   padding: var(--space-2) 0;
   color: inherit;
   text-decoration: none;
 }
 
-.topbar .menu a::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0.3rem;
-  left: 0;
-  height: 2px;
-  background: transparent;
-  transition: background-color var(--motion-fast) var(--ease);
-}
-
 .topbar .menu a[aria-current="page"] {
-  color: var(--text);
+  color: var(--main);
   font-weight: 600;
 }
 
-.topbar .menu a:hover {
+.topbar .menu a:not([aria-current="page"]):hover {
   color: var(--text);
-}
-
-.topbar .menu a[aria-current="page"]::after {
-  background: var(--main);
-}
-
-.topbar .menu a:not([aria-current="page"]):hover::after {
-  background: var(--highlight);
 }
 
 .theme-toggle,
@@ -260,6 +276,60 @@ input {
 .modal-surface::backdrop {
   background: rgb(0 0 0 / 42%);
   backdrop-filter: blur(2px);
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .travel-popup[open] {
+    animation: modal-appear 180ms var(--ease);
+  }
+
+  .travel-popup[open]::backdrop {
+    animation: backdrop-appear 180ms var(--ease);
+  }
+
+  :is(.site-search, .easter-gate)[open] {
+    transition: opacity 180ms var(--ease), translate 180ms var(--ease);
+  }
+
+  :is(.site-search, .easter-gate)[open]::backdrop {
+    transition: opacity 180ms var(--ease);
+  }
+
+  :is(.site-search, .easter-gate).is-closing {
+    opacity: 0;
+    translate: 0 6px;
+    pointer-events: none;
+  }
+
+  :is(.site-search, .easter-gate).is-closing::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    :is(.site-search, .easter-gate)[open] {
+      opacity: 0;
+      translate: 0 6px;
+    }
+
+    :is(.site-search, .easter-gate)[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes modal-appear {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+@keyframes backdrop-appear {
+  from { opacity: 0; }
 }
 
 .site-search {
@@ -386,33 +456,32 @@ input {
   font: inherit;
 }
 
-.anime-gate {
+.easter-gate {
   width: min(26rem, calc(100% - var(--space-6)));
   margin: 18vh auto 0;
 }
 
-.anime-gate-form {
+.easter-gate-form {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-5);
 }
 
-.anime-gate-form h2,
-.anime-gate-form p {
+.easter-gate-form h2,
+.easter-gate-form p {
   margin: 0;
 }
 
-.anime-gate-form h2 {
+.easter-gate-form h2 {
   font-size: 1.125rem;
 }
 
-.anime-gate-form label,
-.anime-gate-message {
+.easter-gate-message {
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.anime-gate-form input {
+.easter-gate-form input {
   width: 100%;
   min-height: 40px;
   padding: 0.5rem 0.75rem;
@@ -422,13 +491,13 @@ input {
   color: var(--text);
 }
 
-.anime-gate-actions {
+.easter-gate-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
 }
 
-.anime-gate-actions button {
+.easter-gate-actions button {
   padding: 0.32rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -440,35 +509,13 @@ input {
 
 .footer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   margin-top: var(--space-7);
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.875rem;
-}
-
-.tadashikunai {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  font-size: inherit;
-  font-family: inherit;
-  color: inherit;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-fast) var(--ease),
-    transform var(--motion-fast) var(--ease);
-}
-
-.tadashikunai:hover {
-  transform: scale(1.05);
 }
 
 .site-copyright {
@@ -507,8 +554,7 @@ a:is([href^="http://"], [href^="https://"]):not(.travel-card)::after, .home-cont
   transition: transform var(--motion-fast) var(--ease);
 }
 
-a:is([href^="http://"], [href^="https://"]):not(.travel-card):hover::after,
-.intro a:hover::after {
+a:is([href^="http://"], [href^="https://"]):not(.travel-card):hover::after {
   transform: translate(0px, -6px);
 }
 
@@ -616,25 +662,22 @@ a:is([href^="http://"], [href^="https://"]):not(.travel-card):hover::after,
 }
 
 @media (max-width: 640px) {
-  .topbar.is-hidden {
+  .topbar.is-hidden:not(:focus-within) {
     transform: translateY(calc(-100% - var(--space-3)));
   }
 
   .site {
-    padding: 0 1.125rem var(--space-7);
-  }
-
-  main {
-    padding-top: 2.25rem;
+    padding-inline: 1.125rem;
+    padding-bottom: var(--space-7);
   }
 
   .topbar {
     padding: var(--space-2) 0;
   }
 
-  .topbar nav {
-    gap: var(--space-3);
-    font-size: 0.875rem;
+  .search-toggle svg {
+    width: 1rem;
+    height: 1rem;
   }
 
   .post-list li {

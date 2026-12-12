@@ -6,6 +6,7 @@ export const postUrl = (post: Post) => `/posts/${post.id}/`;
 
 export const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'UTC',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

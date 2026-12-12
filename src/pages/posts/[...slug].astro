@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import PostTocList from '../../components/PostTocList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getPosts, postUrl, type Post } from '../../lib/posts';
 import 'katex/dist/katex.min.css';
@@ -29,39 +30,31 @@ const minutesRead = Math.max(1, Math.ceil(chars / 500));
   <article class="post">
     <div class="reading-progress" aria-hidden="true"><span class="reading-progress-bar"></span></div>
 
-    <p class="back"><a href="/posts/">← 글 목록</a></p>
+    <p class="back entry-appear"><a href="/posts/">← 글 목록</a></p>
 
-    <header class="post-header">
+    <header class="post-header entry-appear" style="--entry-order: 1">
       {post.data.tags.length > 0 && <p class="tag-list">{post.data.tags.map((tag) => <span class="tag">{tag}</span>)}</p>}
       <h1>{post.data.title}</h1>
       <p class="meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · 약 {minutesRead}분</p>
     </header>
 
     {toc.length > 0 && (
-      <nav class="post-toc post-toc-desktop" aria-label="목차">
+      <nav class="post-toc post-toc-desktop entry-appear" style="--entry-order: 2" aria-label="목차">
         <p class="post-toc-title">목차</p>
-        <ol>
-          {toc.map((heading) => (
-            <li class={heading.depth === 3 ? 'toc-h3' : 'toc-h2'}><a href={`#${heading.slug}`}>{heading.text}</a></li>
-          ))}
-        </ol>
+        <PostTocList headings={toc} />
       </nav>
     )}
 
     {toc.length > 0 && (
-      <details class="post-toc-mobile">
+      <details class="post-toc-mobile entry-appear" style="--entry-order: 2">
         <summary>목차</summary>
         <nav aria-label="모바일 목차">
-          <ol>
-            {toc.map((heading) => (
-              <li class={heading.depth === 3 ? 'toc-h3' : 'toc-h2'}><a href={`#${heading.slug}`}>{heading.text}</a></li>
-            ))}
-          </ol>
+          <PostTocList headings={toc} />
         </nav>
       </details>
     )}
 
-    <div class="content post-content">
+    <div class="content post-content entry-appear" style={`--entry-order: ${toc.length ? 3 : 2}`}>
       <Content />
     </div>
 
@@ -99,18 +92,27 @@ const minutesRead = Math.max(1, Math.ceil(chars / 500));
       const value = Math.min(Math.max((scrollY - article.offsetTop) / distance, 0), 1);
       progress.style.transform = `scaleX(${value})`;
     };
-    addEventListener('scroll', updateProgress, { passive: true });
-    addEventListener('resize', updateProgress);
-    updateProgress();
-
     const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.post-toc a, .post-toc-mobile a')];
-    const tocHeadings = [...document.querySelectorAll<HTMLElement>('.post-content h2, .post-content h3')];
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (!visible) return;
-      tocLinks.forEach((link) => link.toggleAttribute('aria-current', link.hash === `#${visible.target.id}`));
-    }, { rootMargin: '-15% 0px -75% 0px' });
-    tocHeadings.forEach((heading) => observer.observe(heading));
+    const tocHeadings = [...document.querySelectorAll<HTMLElement>('.post-content h2[id], .post-content h3[id]')];
+    let currentHeadingId: string | undefined;
+
+    const updatePostScroll = () => {
+      const threshold = innerHeight * 0.18;
+      const headingId = tocHeadings.findLast((heading) => heading.getBoundingClientRect().top <= threshold)?.id;
+      updateProgress();
+      if (headingId === currentHeadingId) return;
+      currentHeadingId = headingId;
+
+      tocLinks.forEach((link) => {
+        if (headingId && link.getAttribute('href') === `#${headingId}`) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+    addEventListener('scroll', updatePostScroll, { passive: true });
+    addEventListener('resize', updatePostScroll);
+    updatePostScroll();
   </script>
 </BaseLayout>

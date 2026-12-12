@@ -24,11 +24,16 @@ import '../styles/photo-lightbox.css';
     const caption = dialog?.querySelector<HTMLElement>('#photo-lightbox-caption');
     const count = dialog?.querySelector<HTMLElement>('.photo-lightbox-count');
     const closeButton = dialog?.querySelector<HTMLButtonElement>('.photo-lightbox-close');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let currentIndex = 0;
     let lastTrigger: HTMLButtonElement | null = null;
+    let photoRequest = 0;
+    let slide: Animation | undefined;
 
-    const showPhoto = (index: number) => {
+    const showPhoto = (index: number, direction = 0) => {
       if (!image || !caption || !count || triggers.length === 0) return;
+      const request = ++photoRequest;
+      slide?.cancel();
       currentIndex = (index + triggers.length) % triggers.length;
       const trigger = triggers[currentIndex];
       const thumbnail = trigger.querySelector('img');
@@ -39,6 +44,16 @@ import '../styles/photo-lightbox.css';
       image.alt = thumbnail?.alt ?? '';
       caption.textContent = trigger.dataset.caption ?? '';
       count.textContent = `${currentIndex + 1} / ${triggers.length}`;
+
+      if (direction && !reducedMotion.matches) {
+        image.decode().then(() => {
+          if (request !== photoRequest || !dialog?.open || reducedMotion.matches) return;
+          slide = image.animate({
+            opacity: [0.35, 1],
+            transform: [`translateX(${direction * 12}px)`, 'translateX(0)'],
+          }, { duration: 180, easing: 'ease-out' });
+        }).catch(() => {});
+      }
     };
 
     triggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
@@ -50,19 +65,22 @@ import '../styles/photo-lightbox.css';
     }));
 
     closeButton?.addEventListener('click', () => dialog?.close());
-    dialog?.querySelector('.photo-lightbox-prev')?.addEventListener('click', () => showPhoto(currentIndex - 1));
-    dialog?.querySelector('.photo-lightbox-next')?.addEventListener('click', () => showPhoto(currentIndex + 1));
+    const step = (direction: -1 | 1) => showPhoto(currentIndex + direction, direction);
+    dialog?.querySelector('.photo-lightbox-prev')?.addEventListener('click', () => step(-1));
+    dialog?.querySelector('.photo-lightbox-next')?.addEventListener('click', () => step(1));
     dialog?.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') showPhoto(currentIndex - 1);
-      if (event.key === 'ArrowRight') showPhoto(currentIndex + 1);
-      if (event.key === 'Home') showPhoto(0);
-      if (event.key === 'End') showPhoto(triggers.length - 1);
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+      if (event.key === 'Home') showPhoto(0, Math.sign(-currentIndex));
+      if (event.key === 'End') showPhoto(triggers.length - 1, Math.sign(triggers.length - 1 - currentIndex));
     });
     dialog?.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
       if (!target.closest('.photo-lightbox-figure, .photo-lightbox-close, .photo-lightbox-nav')) dialog.close();
     });
     dialog?.addEventListener('close', () => {
+      photoRequest += 1;
+      slide?.cancel();
       image?.removeAttribute('src');
       image?.removeAttribute('srcset');
       image?.removeAttribute('sizes');

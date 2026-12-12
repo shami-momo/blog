@@ -22,7 +22,7 @@ const {
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL(image.src, Astro.site);
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 const posts = await getPosts();
 const searchData = JSON.stringify(posts.map((post) => ({
   title: post.data.title,
@@ -59,11 +59,37 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
         } catch {
           document.documentElement.dataset.theme = systemTheme;
         }
+
+        const animateTopbar = (previousUrl) => {
+          if (!previousUrl) return;
+          const previous = new URL(previousUrl);
+          if (previous.origin !== location.origin) return;
+
+          const wasHome = previous.pathname === '/';
+          const isHome = location.pathname === '/';
+          if (wasHome !== isHome) {
+            document.documentElement.classList.add(isHome ? 'to-home' : 'from-home');
+          }
+        };
+
+        /** @type {Window & {navigation?: {activation?: {from?: {url?: string}}}}} */
+        const navigationWindow = window;
+        const previousHistoryUrl = () => navigationWindow.navigation?.activation?.from?.url;
+        const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+        if (navigationType === 'navigate') animateTopbar(document.referrer);
+        if (navigationType === 'back_forward') animateTopbar(previousHistoryUrl());
+
+        window.addEventListener('pagehide', () => {
+          document.documentElement.classList.remove('to-home', 'from-home');
+        });
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) animateTopbar(previousHistoryUrl());
+        });
       })();
     </script>
   </head>
   <body class:list={{ 'home-page': wide }}>
-    <header class:list={["topbar", { "topbar-home": wide }]}>
+    <header class="topbar">
       <div class:list={["site", "topbar-inner", { "site-home": wide }]}>
         <nav class="menu" aria-label="주요 메뉴">
           <a href="/" aria-current={isActive('/') ? 'page' : undefined}>홈</a>
@@ -95,14 +121,6 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
 
       {currentPath !== '/' && <footer class="footer">
         <span>© {new Date().getFullYear()} {SITE.title}</span>
-        <button
-          class="tadashikunai"
-          id="animeGateOpen"
-          type="button"
-          aria-label="이스터에그"
-        >
-          🌸✋
-        </button>
         <a class="site-copyright" href="https://github.com/shami-momo/blog">Source</a>
       </footer>}
     </div>
@@ -122,24 +140,23 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       </footer>
     </dialog>
     <dialog
-      class="anime-gate modal-surface"
-      id="animeGate"
-      aria-labelledby="animeGateTitle"
+      class="easter-gate modal-surface"
+      id="easterGate"
+      aria-labelledby="easterGateTitle"
     >
-      <form class="anime-gate-form" id="animeGateForm">
-        <h2 id="animeGateTitle">🌸✋ 병을 구우면 【　　】가 돼!</h2>
+      <form class="easter-gate-form" id="easterGateForm">
+        <h2 id="easterGateTitle">성우 GOAT</h2>
+        <label class="visually-hidden" for="easterGateAnswer">정답</label>
         <input
-          id="animeGateAnswer"
+          id="easterGateAnswer"
           name="answer"
           type="text"
           autocomplete="off"
           required
         />
-        <p class="anime-gate-message" id="animeGateMessage" aria-live="polite">
-          정답을 입력해주세요
-        </p>
-        <div class="anime-gate-actions">
-          <button type="button" id="animeGateCancel">취소</button>
+        <p class="easter-gate-message" id="easterGateMessage" aria-live="polite"></p>
+        <div class="easter-gate-actions">
+          <button type="button" id="easterGateCancel">취소</button>
           <button type="submit">확인</button>
         </div>
       </form>
@@ -162,7 +179,27 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       }
 
       applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
-      themeButton?.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+      themeButton?.addEventListener('click', () => {
+        const toggleTheme = () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          toggleTheme();
+          return;
+        }
+
+        const button = themeButton.getBoundingClientRect();
+        const x = button.left + button.width / 2;
+        const y = button.top + button.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        const transition = document.startViewTransition(toggleTheme);
+
+        transition.ready.then(() => {
+          root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, {
+            duration: 350,
+            easing: 'ease-out',
+            pseudoElement: '::view-transition-new(root)',
+          });
+        }).catch(() => {});
+      });
 
       const dialog = document.querySelector<HTMLDialogElement>('#siteSearch');
       const input = document.querySelector<HTMLInputElement>('#siteSearchInput');
@@ -171,8 +208,17 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       const message = document.querySelector<HTMLParagraphElement>('#siteSearchMessage');
       const data = JSON.parse(document.querySelector('#searchData')?.textContent ?? '[]') as { title: string; tags: string[]; url: string }[];
 
+      async function closeModal(modal: HTMLDialogElement | null) {
+        if (!modal?.open || modal.classList.contains('is-closing')) return;
+        modal.classList.add('is-closing');
+        await Promise.allSettled(modal.getAnimations().map((animation) => animation.finished));
+        modal.close();
+        modal.classList.remove('is-closing');
+      }
+
       function openSearch() {
-        if (!dialog?.open) dialog?.showModal();
+        if (!dialog || document.querySelector('dialog[open]')) return;
+        dialog.showModal();
         if (input) input.value = '';
         updateSearch();
         input?.focus();
@@ -180,6 +226,7 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
 
       document.querySelector('.search-toggle')?.addEventListener('click', openSearch);
       document.addEventListener('keydown', (event) => {
+        if (event.isComposing || event.repeat) return;
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();
           openSearch();
@@ -220,40 +267,56 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
         }
       }
       input?.addEventListener('input', updateSearch);
-      document.querySelector('#siteSearchClose')?.addEventListener('click', () => dialog?.close());
-      dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+      document.querySelector('#siteSearchClose')?.addEventListener('click', () => closeModal(dialog));
+      dialog?.addEventListener('click', (event) => { if (event.target === dialog) closeModal(dialog); });
       
-      const animeGate = document.querySelector<HTMLDialogElement>('#animeGate');
-      const animeGateForm = document.querySelector<HTMLFormElement>('#animeGateForm');
-      const animeGateAnswer = document.querySelector<HTMLInputElement>('#animeGateAnswer');
-      const animeGateMessage = document.querySelector<HTMLElement>('#animeGateMessage');
+      const easterGate = document.querySelector<HTMLDialogElement>('#easterGate');
+      const easterGateForm = document.querySelector<HTMLFormElement>('#easterGateForm');
+      const easterGateAnswer = document.querySelector<HTMLInputElement>('#easterGateAnswer');
+      const easterGateMessage = document.querySelector<HTMLElement>('#easterGateMessage');
 
-      document.querySelector('#animeGateOpen')?.addEventListener('click', () => {
-        animeGate?.showModal();
-        if (animeGateAnswer) animeGateAnswer.value = '';
-        if (animeGateMessage) {
-          animeGateMessage.textContent = '정답을 입력해주세요';
+      for (const modal of [dialog, easterGate]) {
+        modal?.addEventListener('cancel', (event) => {
+          event.preventDefault();
+          closeModal(modal);
+        });
+      }
+
+      document.querySelector('#easterGateOpen')?.addEventListener('click', () => {
+        easterGate?.showModal();
+        if (easterGateAnswer) easterGateAnswer.value = '';
+        if (easterGateMessage) {
+          easterGateMessage.textContent = '';
         }
-        animeGateAnswer?.focus();
+        easterGateAnswer?.focus();
       });
 
-      document.querySelector('#animeGateCancel')?.addEventListener('click', () => {
-        animeGate?.close();
+      document.querySelector('#easterGateCancel')?.addEventListener('click', () => {
+        closeModal(easterGate);
       });
 
-      animeGateForm?.addEventListener('submit', (event) => {
+      easterGate?.addEventListener('click', (event) => {
+        const bounds = easterGate.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          closeModal(easterGate);
+        }
+      });
+
+      easterGateForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (easterGate?.classList.contains('is-closing')) return;
 
-        const answer = animeGateAnswer?.value
+        const answer = easterGateAnswer?.value
           .trim()
           .replaceAll(/\s+/g, '')
           .toLocaleLowerCase('ko');
 
-        if (answer === '병구이') {
+        if (answer === '히나삐요') {
+          await closeModal(easterGate);
           window.location.assign('/aburibinninaruyo/');
-        } else if (animeGateMessage) {
-          animeGateMessage.textContent = '오답입니다. 다시 입력해 주세요';
-          animeGateAnswer?.select();
+        } else if (easterGateMessage) {
+          easterGateMessage.textContent = '오답입니다. 다시 입력해 주세요';
+          easterGateAnswer?.select();
         }
       });
 

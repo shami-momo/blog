@@ -1,6 +1,5 @@
 .site.site-home {
-  max-width: 1200px;
-  padding: 1.5rem clamp(1.5rem, 3.4vw, 4rem) 2rem;
+  max-width: var(--home-width);
 }
 
 .home-layout {
@@ -56,6 +55,14 @@
 .home-bio b {
   font-weight: 600;
   color: var(--text);
+}
+
+.home-easter-gate {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
 
 .home-contact {
@@ -138,7 +145,13 @@
   padding: 0.875rem 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  text-decoration: none;
+  text-decoration-line: none;
+}
+
+.home-post-list a > span {
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--motion-fast) var(--ease);
 }
 
 .home-post-list time {
@@ -153,28 +166,29 @@
   color: var(--main);
 }
 
+.home-post-list a:hover > span {
+  text-decoration-color: currentColor;
+}
+
 .home-gallery {
   min-width: 0;
 }
 
-.home-page {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100dvh;
-  overflow: hidden;
-}
-
-.home-page > .site-home {
-  min-height: 0;
-}
-
 @media (min-width: 901px) {
+  .home-page {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   .home-sidebar {
     display: flex;
     flex-direction: column;
   }
 
   .home-page > .site-home {
+    min-height: 0;
     padding-bottom: 0;
   }
 
@@ -249,6 +263,12 @@
   break-inside: avoid;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .home-gallery[open].is-revealing .home-photo-item:not(:focus-within) {
+    animation: content-appear 240ms var(--ease) var(--photo-delay) backwards;
+  }
+}
+
 .home-photo-trigger {
   position: relative;
   display: block;
@@ -267,6 +287,16 @@
   width: 100%;
   height: auto;
   transition: transform 240ms var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-photo-trigger {
+    transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .home-photo-item.is-outside .home-photo-trigger:not(:focus-visible) {
+    transform: scale(0.72);
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -311,11 +341,6 @@
 }
 
 @media (max-width: 900px) {
-  .home-page > .site-home {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
   .home-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -358,10 +383,6 @@
     display: inline;
   }
 
-  .site.site-home {
-    padding: 0 1.125rem 2rem;
-  }
-
   .home-sidebar {
     display: block;
   }
@@ -372,14 +393,6 @@
 
   .home-posts {
     margin-top: 2.5rem;
-  }
-
-  .home-photo-grid {
-    column-gap: 0.75rem;
-  }
-
-  .home-photo-item {
-    margin-bottom: 0.75rem;
   }
 }
 

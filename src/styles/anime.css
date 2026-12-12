@@ -186,10 +186,6 @@
 }
 
 @media (max-width: 640px) {
-  .anime-controls {
-    margin-inline: -0.25rem;
-  }
-
   .anime-year-section {
     grid-template-columns: 1fr;
     gap: var(--space-2);

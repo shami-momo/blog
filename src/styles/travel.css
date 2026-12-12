@@ -362,16 +362,4 @@ a.travel-card:hover .travel-card-arrow {
   .travel-card {
     grid-template-columns: 3rem minmax(0, 1fr) auto;
   }
-
-  .travel-card-period {
-    font-size: 0.75rem;
-  }
-
-  .travel-card-title {
-    font-size: 0.9375rem;
-  }
-
-  .travel-card-description {
-    font-size: 0.8125rem;
-  }
 }
