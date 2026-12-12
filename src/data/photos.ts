@@ -14,10 +14,10 @@ export const photos = [
   // 여기서부터 다음 열
   
   ['fuji.webp',           'Yamanashi, Japan',          '후지산을 배경으로 한 일주 사진'], //가로
-  ['cinderella.webp',     'Ilsan, Korea',              '2026 AGF에서 촬영한 코스어'], //세로
-  ['rome.webp',           'Vatican City',              '성당 돔의 창으로 들어오는 빛'], //세로
-  ['positano.webp',       'Positano, Italy',           '절벽의 건물과 푸른 바다'], //세로
   ['kawasaki.webp',       'Kanagawa, Japan',           '입에서 불을 뿜는 사람'], //세로
+  ['rome.webp',           'Vatican City',              '성당 돔의 창으로 들어오는 빛'], //세로
+  ['cinderella.webp',     'Ilsan, Korea',              '2026 AGF에서 촬영한 코스어'], //세로
+  ['positano.webp',       'Positano, Italy',           '절벽의 건물과 푸른 바다'], //세로
   ['cos_1.webp',          'Tokyo, Japan',              'C106에서 촬영한 코스어'], //가로
   ['oigawa.webp',         'Shizuoka, Japan',           '푸른 강 위를 지나는 철길'], //가로
   ['nikko.webp',          'Tochigi, Japan',            '눈 내리는 닛코의 폭포'], //세로

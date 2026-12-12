@@ -9,6 +9,11 @@ import { formatDate, getPosts, postUrl } from '../lib/posts';
 import '../styles/home.css';
 
 const posts = (await getPosts()).slice(0, 3);
+const titleSlices = [
+  { clip: '0 0 65%', offset: '-0.38em' },
+  { clip: '33% 0 32%', offset: '0.45em' },
+  { clip: '66% 0 0', offset: '-0.28em' },
+];
 const gallerySizes = '(max-width: 480px) calc(100vw - 2.25rem), (max-width: 900px) calc((100vw - 3.75rem) / 2), (max-width: 1680px) calc((100vw - 32rem) / 2), 584px';
 const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) => {
   const source = photoAsset(file);
@@ -27,10 +32,27 @@ const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) 
     <div class="home-sidebar">
       <section class="home-intro" aria-labelledby="home-title">
         <Image class="home-profile entry-appear" src={profileImage} alt="유호준 프로필 사진" width={120} height={120} layout="fixed" priority />
-        <h1 class="entry-appear" id="home-title" style="--entry-order: 1">yyuuu<span>.</span>sei</h1>
+        <h1 id="home-title">
+          <span class="home-title-text">yyuuu<span class="home-title-dot">.</span>sei</span>
+          <span class="home-title-slices" aria-hidden="true">
+            {titleSlices.map(({ clip, offset }) => (
+              <span class="home-title-slice" style={`--slice-clip: ${clip}; --slice-offset: ${offset}`}>
+                yyuuu<span class="home-title-dot">.</span>sei
+              </span>
+            ))}
+          </span>
+        </h1>
         <div class="home-bio entry-appear" style="--entry-order: 2">
           <p>반갑습니다, 항공우주공학을 공부하고 있는 <b>유호준</b>입니다.</p>
-          <p>궤도역학에 관심이 많습니다. 이곳저곳 <b>여행</b> 다니며 <b>사진</b> 찍는 것을 좋아합니다. 누군가의 라이브를 보러 가기도<button class="home-easter-gate" id="easterGateOpen" type="button" aria-label="이스터에그">🐱</button></p>
+          <div class="home-bio-note">
+            궤도역학에 관심이 많습니다. 이곳저곳 <b>여행</b> 다니며 <b>사진</b> 찍는 것을 좋아합니다.
+            <span id="easterGateNote">&nbsp;가끔 라이브를 보러 가기도</span>
+            <form class="home-easter-quiz" id="easterGate" hidden>
+              <label for="easterGateAnswer">&nbsp;It's MyGO</label>
+              <input id="easterGateAnswer" placeholder="애옹" aria-describedby="easterGateMessage" autocomplete="off" enterkeyhint="go" required />
+              <span id="easterGateMessage" class="visually-hidden" role="status"></span>
+            </form><button class="home-easter-gate" id="easterGateOpen" type="button" aria-controls="easterGate" aria-expanded="false" aria-label="이스터에그 퀴즈">🧭</button>
+          </div>
         </div>
         <div class="home-contact entry-appear" style="--entry-order: 3">
           <span class="home-contact-label">Contact</span>
@@ -46,9 +68,9 @@ const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) 
         <ol class="home-post-list">
           {posts.map((post, index) => (
             <li class="entry-appear" style={`--entry-order: ${index + 5}`}>
-              <a href={postUrl(post)}>
+              <a class="post-title-link" href={postUrl(post)}>
                 <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-                <span>{post.data.title}</span>
+                <span><span class="post-title-underline">{post.data.title}</span></span>
               </a>
             </li>
           ))}
@@ -130,3 +152,52 @@ const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) 
   </div>
   <PhotoLightbox />
 </BaseLayout>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('#easterGateOpen');
+  const gate = document.querySelector<HTMLFormElement>('#easterGate');
+  const note = document.querySelector<HTMLElement>('#easterGateNote');
+  const input = gate?.querySelector<HTMLInputElement>('input');
+  const message = gate?.querySelector<HTMLElement>('#easterGateMessage');
+
+  if (trigger && gate && note && input && message) {
+    const resetError = () => {
+      input.removeAttribute('aria-invalid');
+      input.placeholder = '.....';
+      message.textContent = '';
+    };
+
+    const setQuizOpen = (open: boolean) => {
+      note.hidden = open;
+      gate.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        input.value = '';
+        resetError();
+        input.focus();
+      }
+    };
+
+    trigger.addEventListener('click', () => setQuizOpen(gate.hasAttribute('hidden')));
+    gate.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      setQuizOpen(false);
+      trigger.focus();
+    });
+    input.addEventListener('input', resetError);
+    gate.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (input.value.replaceAll(/\s+/g, '').toLocaleLowerCase('ko') === '!!!!!') {
+        setQuizOpen(false);
+        location.assign('/aburibinninaruyo/');
+        return;
+      }
+      input.value = '';
+      input.placeholder = '오답';
+      input.setAttribute('aria-invalid', 'true');
+      message.textContent = '땡!';
+      input.focus();
+    });
+  }
+</script>

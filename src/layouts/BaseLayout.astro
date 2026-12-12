@@ -139,28 +139,6 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
         <button class="site-search-close" id="siteSearchClose" type="button" aria-label="검색창 닫기">닫기 <kbd aria-hidden="true">Esc</kbd></button>
       </footer>
     </dialog>
-    <dialog
-      class="easter-gate modal-surface"
-      id="easterGate"
-      aria-labelledby="easterGateTitle"
-    >
-      <form class="easter-gate-form" id="easterGateForm">
-        <h2 id="easterGateTitle">성우 GOAT</h2>
-        <label class="visually-hidden" for="easterGateAnswer">정답</label>
-        <input
-          id="easterGateAnswer"
-          name="answer"
-          type="text"
-          autocomplete="off"
-          required
-        />
-        <p class="easter-gate-message" id="easterGateMessage" aria-live="polite"></p>
-        <div class="easter-gate-actions">
-          <button type="button" id="easterGateCancel">취소</button>
-          <button type="submit">확인</button>
-        </div>
-      </form>
-    </dialog>
     <script type="application/json" id="searchData" set:html={searchData}></script>
 
     <script>
@@ -181,7 +159,10 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
       themeButton?.addEventListener('click', () => {
         const toggleTheme = () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
-        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Mobile browser chrome can resize the viewport while the snapshot is visible.
+        const skipReveal = matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce)');
+        if (!document.startViewTransition || skipReveal.matches) {
+          if (skipReveal.matches) themeButton.classList.add('animate-theme-icon');
           toggleTheme();
           return;
         }
@@ -220,7 +201,7 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
         if (!dialog || document.querySelector('dialog[open]')) return;
         dialog.showModal();
         if (input) input.value = '';
-        updateSearch();
+        updateSearch(true);
         input?.focus();
       }
 
@@ -232,13 +213,17 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
           openSearch();
         }
       });
-      function updateSearch() {
+      function updateSearch(animateResults = false) {
         const query = input?.value.trim().toLocaleLowerCase('ko') ?? '';
         const matched = query
           ? data.filter((item) => `${item.title} ${item.tags.join(' ')}`.toLocaleLowerCase('ko').includes(query)).slice(0, 10)
           : data.slice(0, 5);
-        results?.replaceChildren(...matched.map((item) => {
+        results?.replaceChildren(...matched.map((item, index) => {
           const li = document.createElement('li');
+          if (animateResults) {
+            li.classList.add('site-search-result-enter');
+            li.style.setProperty('--search-entry-delay', `${index * 20}ms`);
+          }
           const link = document.createElement('a');
           link.className = 'site-search-result';
           link.href = item.url;
@@ -266,58 +251,12 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
             : '검색할 글이 없습니다.';
         }
       }
-      input?.addEventListener('input', updateSearch);
+      input?.addEventListener('input', () => updateSearch());
       document.querySelector('#siteSearchClose')?.addEventListener('click', () => closeModal(dialog));
       dialog?.addEventListener('click', (event) => { if (event.target === dialog) closeModal(dialog); });
-      
-      const easterGate = document.querySelector<HTMLDialogElement>('#easterGate');
-      const easterGateForm = document.querySelector<HTMLFormElement>('#easterGateForm');
-      const easterGateAnswer = document.querySelector<HTMLInputElement>('#easterGateAnswer');
-      const easterGateMessage = document.querySelector<HTMLElement>('#easterGateMessage');
-
-      for (const modal of [dialog, easterGate]) {
-        modal?.addEventListener('cancel', (event) => {
-          event.preventDefault();
-          closeModal(modal);
-        });
-      }
-
-      document.querySelector('#easterGateOpen')?.addEventListener('click', () => {
-        easterGate?.showModal();
-        if (easterGateAnswer) easterGateAnswer.value = '';
-        if (easterGateMessage) {
-          easterGateMessage.textContent = '';
-        }
-        easterGateAnswer?.focus();
-      });
-
-      document.querySelector('#easterGateCancel')?.addEventListener('click', () => {
-        closeModal(easterGate);
-      });
-
-      easterGate?.addEventListener('click', (event) => {
-        const bounds = easterGate.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-          closeModal(easterGate);
-        }
-      });
-
-      easterGateForm?.addEventListener('submit', async (event) => {
+      dialog?.addEventListener('cancel', (event) => {
         event.preventDefault();
-        if (easterGate?.classList.contains('is-closing')) return;
-
-        const answer = easterGateAnswer?.value
-          .trim()
-          .replaceAll(/\s+/g, '')
-          .toLocaleLowerCase('ko');
-
-        if (answer === '히나삐요') {
-          await closeModal(easterGate);
-          window.location.assign('/aburibinninaruyo/');
-        } else if (easterGateMessage) {
-          easterGateMessage.textContent = '오답입니다. 다시 입력해 주세요';
-          easterGateAnswer?.select();
-        }
+        closeModal(dialog);
       });
 
       const header = document.querySelector<HTMLElement>('.topbar');

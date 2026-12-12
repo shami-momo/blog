@@ -48,9 +48,11 @@ const minutesRead = Math.max(1, Math.ceil(chars / 500));
     {toc.length > 0 && (
       <details class="post-toc-mobile entry-appear" style="--entry-order: 2">
         <summary>목차</summary>
-        <nav aria-label="모바일 목차">
-          <PostTocList headings={toc} />
-        </nav>
+        <div class="post-toc-panel">
+          <nav aria-label="모바일 목차">
+            <PostTocList headings={toc} />
+          </nav>
+        </div>
       </details>
     )}
 
@@ -75,6 +77,43 @@ const minutesRead = Math.max(1, Math.ceil(chars / 500));
   </article>
 
   <script>
+    const tocDetails = document.querySelector<HTMLDetailsElement>('.post-toc-mobile');
+    const tocPanel = tocDetails?.querySelector<HTMLElement>('.post-toc-panel');
+    if (tocDetails && tocPanel?.animate) {
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let motion: Animation | undefined;
+      let opening = false;
+
+      tocDetails.querySelector('summary')?.addEventListener('click', (event) => {
+        if (reducedMotion.matches) return;
+        event.preventDefault();
+
+        const start = tocDetails.open ? tocPanel.getBoundingClientRect().height : 0;
+        opening = motion ? !opening : !tocDetails.open;
+        motion?.cancel();
+        tocDetails.open = true;
+        tocDetails.toggleAttribute('data-closing', !opening);
+        const end = opening ? tocPanel.getBoundingClientRect().height : 0;
+
+        const current = tocPanel.animate([
+          { height: `${start}px`, overflow: 'clip' },
+          { height: `${end}px`, overflow: 'clip' },
+        ], { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
+        motion = current;
+        current.onfinish = () => {
+          if (motion !== current) return;
+          tocDetails.open = opening;
+          tocDetails.removeAttribute('data-closing');
+          motion = undefined;
+          current.cancel();
+        };
+      });
+
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) motion?.finish();
+      });
+    }
+
     document.querySelectorAll<HTMLTableElement>('.post-content table').forEach((table) => {
       if (table.closest('.table-scroll')) return;
       const wrapper = document.createElement('div');

@@ -249,9 +249,36 @@
 }
 
 .post-toc-mobile summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
   color: var(--text);
   font-weight: 700;
   cursor: pointer;
+}
+
+.post-toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.post-toc-mobile summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.post-toc-mobile[open]:not([data-closing]) summary::after {
+  transform: rotate(225deg);
+}
+
+.post-toc-panel {
+  display: flow-root;
 }
 
 .post-toc-mobile nav {
