@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import PostTocList from '../../components/PostTocList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getPosts, postUrl, type Post } from '../../lib/posts';
 import 'katex/dist/katex.min.css';
@@ -37,29 +38,18 @@ const minutesRead = Math.max(1, Math.ceil(chars / 500));
       <p class="meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · 약 {minutesRead}분</p>
     </header>
 
-    {toc.length > 0 && (
+    {toc.length > 0 && <>
       <nav class="post-toc post-toc-desktop" aria-label="목차">
         <p class="post-toc-title">목차</p>
-        <ol>
-          {toc.map((heading) => (
-            <li class={heading.depth === 3 ? 'toc-h3' : 'toc-h2'}><a href={`#${heading.slug}`}>{heading.text}</a></li>
-          ))}
-        </ol>
+        <PostTocList headings={toc} />
       </nav>
-    )}
-
-    {toc.length > 0 && (
       <details class="post-toc-mobile">
         <summary>목차</summary>
         <nav aria-label="모바일 목차">
-          <ol>
-            {toc.map((heading) => (
-              <li class={heading.depth === 3 ? 'toc-h3' : 'toc-h2'}><a href={`#${heading.slug}`}>{heading.text}</a></li>
-            ))}
-          </ol>
+          <PostTocList headings={toc} />
         </nav>
       </details>
-    )}
+    </>}
 
     <div class="content post-content">
       <Content />
@@ -109,7 +99,14 @@ const minutesRead = Math.max(1, Math.ceil(chars / 500));
       const visible = entries.filter((entry) => entry.isIntersecting)
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (!visible) return;
-      tocLinks.forEach((link) => link.toggleAttribute('aria-current', link.hash === `#${visible.target.id}`));
+      const currentHref = `#${visible.target.id}`;
+      tocLinks.forEach((link) => {
+        if (link.getAttribute('href') === currentHref) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
     }, { rootMargin: '-15% 0px -75% 0px' });
     tocHeadings.forEach((heading) => observer.observe(heading));
   </script>

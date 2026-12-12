@@ -197,15 +197,24 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
       const fragment = document.createDocumentFragment();
 
       document.querySelectorAll<HTMLElement>('#travelList .travel-year-section').forEach((section) => {
-        const cards = [...section.querySelectorAll<HTMLElement>('.travel-card')]
-          .filter((card) => (card.dataset[field]?.split('|') ?? []).includes(value));
-        if (!cards.length) return;
+        const year = section.querySelector('h3');
+        const list = section.querySelector('.travel-year-list');
+        if (!year || !list) return;
 
-        const clone = section.cloneNode(true) as HTMLElement;
-        clone.removeAttribute('aria-labelledby');
-        clone.querySelector('h3')?.removeAttribute('id');
-        clone.querySelector('.travel-year-list')?.replaceChildren(...cards.map((card) => card.parentElement!.cloneNode(true)));
-        fragment.append(clone);
+        const matches = [...list.children].filter((item) => {
+          const card = item.querySelector<HTMLElement>('.travel-card');
+          return card?.dataset[field]?.split('|').includes(value);
+        });
+        if (!matches.length) return;
+
+        const sectionCopy = section.cloneNode(false) as HTMLElement;
+        const yearCopy = year.cloneNode(true) as HTMLElement;
+        const listCopy = list.cloneNode(false) as HTMLElement;
+        sectionCopy.removeAttribute('aria-labelledby');
+        yearCopy.removeAttribute('id');
+        listCopy.append(...matches.map((item) => item.cloneNode(true)));
+        sectionCopy.append(yearCopy, listCopy);
+        fragment.append(sectionCopy);
       });
 
       popupTitle.textContent = label;

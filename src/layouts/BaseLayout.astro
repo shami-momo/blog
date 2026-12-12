@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { SITE } from '../consts';
-import { getPosts, postUrl } from '../lib/posts';
+import AnimeGate from '../components/AnimeGate.astro';
+import SiteSearch from '../components/SiteSearch.astro';
 
 interface Props {
   title?: string;
@@ -23,12 +24,6 @@ const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL(image.src, Astro.site);
 const currentPath = Astro.url.pathname;
-const posts = await getPosts();
-const searchData = JSON.stringify(posts.map((post) => ({
-  title: post.data.title,
-  tags: post.data.tags,
-  url: postUrl(post),
-}))).replaceAll('<', '\\u003c');
 const isActive = (path: string) => path === '/' ? currentPath === '/' : currentPath.startsWith(path);
 ---
 
@@ -95,56 +90,12 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
 
       {currentPath !== '/' && <footer class="footer">
         <span>© {new Date().getFullYear()} {SITE.title}</span>
-        <button
-          class="tadashikunai"
-          id="animeGateOpen"
-          type="button"
-          aria-label="이스터에그"
-        >
-          🌸✋
-        </button>
+        <AnimeGate />
         <a class="site-copyright" href="https://github.com/shami-momo/blog">Source</a>
       </footer>}
     </div>
 
-    <dialog class="site-search modal-surface" id="siteSearch" aria-label="글 검색">
-      <header class="site-search-header">
-        <svg class="site-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
-        <label class="visually-hidden" for="siteSearchInput">글 검색</label>
-        <input class="site-search-input" id="siteSearchInput" type="search" placeholder="제목이나 태그로 글 찾기" autocomplete="off" spellcheck="false" />
-      </header>
-      <p class="site-search-label" id="siteSearchLabel">최근 글</p>
-      <ul class="site-search-results" id="siteSearchResults" aria-labelledby="siteSearchLabel" hidden></ul>
-      <p class="site-search-message" id="siteSearchMessage" role="status" hidden></p>
-      <footer class="site-search-footer">
-        <a href="/posts/">전체 글 보기</a>
-        <button class="site-search-close" id="siteSearchClose" type="button" aria-label="검색창 닫기">닫기 <kbd aria-hidden="true">Esc</kbd></button>
-      </footer>
-    </dialog>
-    <dialog
-      class="anime-gate modal-surface"
-      id="animeGate"
-      aria-labelledby="animeGateTitle"
-    >
-      <form class="anime-gate-form" id="animeGateForm">
-        <h2 id="animeGateTitle">🌸✋ 병을 구우면 【　　】가 돼!</h2>
-        <input
-          id="animeGateAnswer"
-          name="answer"
-          type="text"
-          autocomplete="off"
-          required
-        />
-        <p class="anime-gate-message" id="animeGateMessage" aria-live="polite">
-          정답을 입력해주세요
-        </p>
-        <div class="anime-gate-actions">
-          <button type="button" id="animeGateCancel">취소</button>
-          <button type="submit">확인</button>
-        </div>
-      </form>
-    </dialog>
-    <script type="application/json" id="searchData" set:html={searchData}></script>
+    <SiteSearch />
 
     <script>
       const root = document.documentElement;
@@ -163,99 +114,6 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
 
       applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
       themeButton?.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
-
-      const dialog = document.querySelector<HTMLDialogElement>('#siteSearch');
-      const input = document.querySelector<HTMLInputElement>('#siteSearchInput');
-      const results = document.querySelector<HTMLUListElement>('#siteSearchResults');
-      const searchLabel = document.querySelector<HTMLParagraphElement>('#siteSearchLabel');
-      const message = document.querySelector<HTMLParagraphElement>('#siteSearchMessage');
-      const data = JSON.parse(document.querySelector('#searchData')?.textContent ?? '[]') as { title: string; tags: string[]; url: string }[];
-
-      function openSearch() {
-        if (!dialog?.open) dialog?.showModal();
-        if (input) input.value = '';
-        updateSearch();
-        input?.focus();
-      }
-
-      document.querySelector('.search-toggle')?.addEventListener('click', openSearch);
-      document.addEventListener('keydown', (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-          event.preventDefault();
-          openSearch();
-        }
-      });
-      function updateSearch() {
-        const query = input?.value.trim().toLocaleLowerCase('ko') ?? '';
-        const matched = query
-          ? data.filter((item) => `${item.title} ${item.tags.join(' ')}`.toLocaleLowerCase('ko').includes(query)).slice(0, 10)
-          : data.slice(0, 5);
-        results?.replaceChildren(...matched.map((item) => {
-          const li = document.createElement('li');
-          const link = document.createElement('a');
-          link.className = 'site-search-result';
-          link.href = item.url;
-          const title = document.createElement('span');
-          title.textContent = item.title;
-          link.append(title);
-          if (item.tags.length) {
-            const tags = document.createElement('span');
-            tags.className = 'site-search-result-tags';
-            tags.textContent = item.tags.join(' · ');
-            link.append(tags);
-          }
-          li.append(link);
-          return li;
-        }));
-        if (results) results.hidden = matched.length === 0;
-        if (searchLabel) {
-          searchLabel.textContent = query ? '검색 결과' : '최근 글';
-          searchLabel.hidden = matched.length === 0;
-        }
-        if (message) {
-          message.hidden = matched.length > 0;
-          message.textContent = query
-            ? '검색 결과가 없습니다.'
-            : '검색할 글이 없습니다.';
-        }
-      }
-      input?.addEventListener('input', updateSearch);
-      document.querySelector('#siteSearchClose')?.addEventListener('click', () => dialog?.close());
-      dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-      
-      const animeGate = document.querySelector<HTMLDialogElement>('#animeGate');
-      const animeGateForm = document.querySelector<HTMLFormElement>('#animeGateForm');
-      const animeGateAnswer = document.querySelector<HTMLInputElement>('#animeGateAnswer');
-      const animeGateMessage = document.querySelector<HTMLElement>('#animeGateMessage');
-
-      document.querySelector('#animeGateOpen')?.addEventListener('click', () => {
-        animeGate?.showModal();
-        if (animeGateAnswer) animeGateAnswer.value = '';
-        if (animeGateMessage) {
-          animeGateMessage.textContent = '정답을 입력해주세요';
-        }
-        animeGateAnswer?.focus();
-      });
-
-      document.querySelector('#animeGateCancel')?.addEventListener('click', () => {
-        animeGate?.close();
-      });
-
-      animeGateForm?.addEventListener('submit', (event) => {
-        event.preventDefault();
-
-        const answer = animeGateAnswer?.value
-          .trim()
-          .replaceAll(/\s+/g, '')
-          .toLocaleLowerCase('ko');
-
-        if (answer === '병구이') {
-          window.location.assign('/aburibinninaruyo/');
-        } else if (animeGateMessage) {
-          animeGateMessage.textContent = '오답입니다. 다시 입력해 주세요';
-          animeGateAnswer?.select();
-        }
-      });
 
       const header = document.querySelector<HTMLElement>('.topbar');
       const mobileHeader = matchMedia('(max-width: 640px)');

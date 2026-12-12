@@ -1,0 +1,13 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { headings } = Astro.props;
+---
+
+<ol>
+  {headings.map(({ depth, slug, text }) => (
+    <li class={depth === 3 ? 'toc-h3' : 'toc-h2'}><a href={`#${slug}`}>{text}</a></li>
+  ))}
+</ol>

@@ -227,8 +227,8 @@
   text-decoration: none;
 }
 
-.post-toc a[aria-current="true"],
-.post-toc-mobile a[aria-current="true"] {
+.post-toc a[aria-current="location"],
+.post-toc-mobile a[aria-current="location"] {
   color: var(--main);
   font-weight: 700;
 }

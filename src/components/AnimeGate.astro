@@ -1,0 +1,68 @@
+<button
+  class="tadashikunai"
+  id="animeGateOpen"
+  type="button"
+  aria-label="이스터에그"
+>
+  🌸✋
+</button>
+
+<dialog
+  class="anime-gate modal-surface"
+  id="animeGate"
+  aria-labelledby="animeGateTitle"
+>
+  <form class="anime-gate-form" id="animeGateForm">
+    <h2 id="animeGateTitle">🌸✋ 병을 구우면 【　　】가 돼!</h2>
+    <input
+      id="animeGateAnswer"
+      name="answer"
+      type="text"
+      autocomplete="off"
+      required
+    />
+    <p class="anime-gate-message" id="animeGateMessage" aria-live="polite">
+      정답을 입력해주세요
+    </p>
+    <div class="anime-gate-actions">
+      <button type="button" id="animeGateCancel">취소</button>
+      <button type="submit">확인</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const animeGate = document.querySelector<HTMLDialogElement>('#animeGate');
+  const animeGateForm = document.querySelector<HTMLFormElement>('#animeGateForm');
+  const animeGateAnswer = document.querySelector<HTMLInputElement>('#animeGateAnswer');
+  const animeGateMessage = document.querySelector<HTMLElement>('#animeGateMessage');
+
+  document.querySelector('#animeGateOpen')?.addEventListener('click', () => {
+    animeGate?.showModal();
+    if (animeGateAnswer) animeGateAnswer.value = '';
+    if (animeGateMessage) {
+      animeGateMessage.textContent = '정답을 입력해주세요';
+    }
+    animeGateAnswer?.focus();
+  });
+
+  document.querySelector('#animeGateCancel')?.addEventListener('click', () => {
+    animeGate?.close();
+  });
+
+  animeGateForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const answer = animeGateAnswer?.value
+      .trim()
+      .replaceAll(/\s+/g, '')
+      .toLocaleLowerCase('ko');
+
+    if (answer === '병구이') {
+      window.location.assign('/aburibinninaruyo/');
+    } else if (animeGateMessage) {
+      animeGateMessage.textContent = '오답입니다. 다시 입력해 주세요';
+      animeGateAnswer?.select();
+    }
+  });
+</script>

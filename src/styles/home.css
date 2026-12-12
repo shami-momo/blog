@@ -373,14 +373,6 @@
   .home-posts {
     margin-top: 2.5rem;
   }
-
-  .home-photo-grid {
-    column-gap: 0.75rem;
-  }
-
-  .home-photo-item {
-    margin-bottom: 0.75rem;
-  }
 }
 
 @media (max-width: 480px) {
