@@ -8,11 +8,9 @@ import '../styles/content.css';
 import '../styles/travel.css';
 
 interface Trip {
-  title: string;
   start: string;
   end: string;
-  url?: string;
-  description?: string;
+  places?: string[];
   countries?: string[];
   prefectures?: string[];
   prefectures_landed?: string[];
@@ -49,6 +47,17 @@ const mapData = JSON.stringify({
     mapClass: level.mapClass,
     clickable: level.score >= 3,
   })),
+  trips: trips.map((trip) => ({
+    start: trip.start,
+    end: trip.end,
+    countries: trip.countries ?? [],
+    prefectures: [...new Set(prefectureFields.flatMap(([field]) => trip[field] ?? []))],
+    places: trip.places ?? [...new Set([
+      ...(trip.prefectures ?? []),
+      ...(trip.prefectures_walked ?? []),
+      ...(trip.prefectures_lived ?? []),
+    ])],
+  })),
 }).replaceAll('<', '\\u003c');
 const days = new Map<string, 'japan' | 'abroad'>();
 for (const trip of trips) {
@@ -75,14 +84,13 @@ const travelChartDatasets = [
   { label: '일본', data: yearlyDays.map(({ japan }) => japan), color: '--main-bright' },
   { label: '일본 외', data: yearlyDays.map(({ abroad }) => abroad), color: '--main-softer' },
 ];
-const grouped = Map.groupBy(trips, (trip) => trip.start.slice(0, 4));
-const formatShort = (date: string) => date.slice(5).replace('-', '.');
 ---
 
 <BaseLayout title="여행" description="지금까지 다녀온 여행들">
   <article>
     <header class="page-header entry-appear">
       <h1>여행</h1>
+      <p>자세한 여행기는 <a href="https://sei-and-the-world.tistory.com/">티스토리</a>에 있습니다.</p>
     </header>
 
     <div class="content">
@@ -121,61 +129,16 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
 
       <script type="application/json" id="travelMapData" set:html={mapData}></script>
 
-      <h2 class="entry-appear" style="--entry-order: 7">이런 여행들을 했어요.</h2>
-
-      <div id="travelList" class="travel-list-root entry-appear" style="--entry-order: 8">
-        {[...grouped].map(([year, yearTrips]) => (
-          <section class="travel-year-section" aria-labelledby={`year-${year}`}>
-            <h3 id={`year-${year}`} class="travel-year">{year}</h3>
-            <ul class="travel-year-list">
-              {yearTrips.map((trip) => {
-                const Tag = trip.url ? 'a' : 'article';
-                const dayTrip = trip.start === trip.end;
-                return (
-                  <li>
-                    <Tag
-                      class="travel-card"
-                      href={trip.url}
-                      data-countries={(trip.countries ?? []).join('|')}
-                      data-prefectures={prefectureFields.flatMap(([field]) => trip[field] ?? []).join('|')}
-                    >
-                      <span class="travel-card-period">
-                        <time class="travel-card-period-value" datetime={trip.start}>{formatShort(trip.start)}</time>
-                        {dayTrip ? (
-                          <span class="travel-card-period-value is-note">당일</span>
-                        ) : (
-                          <>
-                            <span class="travel-card-period-arrow" aria-hidden="true">↓</span>
-                            <time class="travel-card-period-value" datetime={trip.end}>{formatShort(trip.end)}</time>
-                          </>
-                        )}
-                      </span>
-                      <span class="travel-card-content">
-                        <span class="travel-card-title">{trip.title}</span>
-                        {trip.description && <span class="travel-card-description">{trip.description}</span>}
-                      </span>
-                      {trip.url && (
-                        <svg class="travel-card-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-                      )}
-                    </Tag>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
-
       <dialog id="travelPopup" class="travel-popup modal-surface" aria-labelledby="travelPopupTitle">
         <header class="travel-popup-header">
-          <h2 id="travelPopupTitle">여행 목록</h2>
+          <h2 id="travelPopupTitle"></h2>
           <button class="travel-popup-close" type="button" aria-label="팝업 닫기" data-popup-close>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
             </svg>
           </button>
         </header>
-        <div id="travelPopupList" class="travel-popup-list"></div>
+        <ul id="travelPopupList" class="travel-popup-list" role="list"></ul>
       </dialog>
     </div>
   </article>
@@ -185,6 +148,7 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
   interface MapData {
     countries: string[];
     prefectures: { name: string; mapClass: string; clickable: boolean }[];
+    trips: { start: string; end: string; countries: string[]; prefectures: string[]; places: string[] }[];
   }
 
   const dataElement = document.querySelector<HTMLScriptElement>('#travelMapData');
@@ -195,32 +159,37 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
 
   if (dataElement && popup && popupTitle && popupList) {
     const mapData = JSON.parse(dataElement.textContent ?? '{}') as MapData;
+    const countryNames = new Intl.DisplayNames('ko', { type: 'region' });
+    const dateFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeZone: 'UTC' });
+    const monthDayFormat = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+    const formatDate = (date: string, formatter = dateFormat) => formatter.format(new Date(`${date}T00:00:00Z`));
 
     const openPopup = (field: 'countries' | 'prefectures', value: string, label: string, trigger: SVGElement) => {
-      const fragment = document.createDocumentFragment();
-
-      document.querySelectorAll<HTMLElement>('#travelList .travel-year-section').forEach((section) => {
-        const heading = section.querySelector('h3');
-        const list = section.querySelector('.travel-year-list');
-        if (!heading || !list) return;
-        const items = [...list.children].filter((item) => {
-          const card = item.querySelector<HTMLElement>('.travel-card');
-          return card?.dataset[field]?.split('|').includes(value);
-        });
-        if (!items.length) return;
-
-        const clone = section.cloneNode(false) as HTMLElement;
-        const headingClone = heading.cloneNode(true) as HTMLElement;
-        const listClone = list.cloneNode(false) as HTMLElement;
-        headingClone.id = `popup-${heading.id}`;
-        clone.setAttribute('aria-labelledby', headingClone.id);
-        listClone.append(...items.map((item) => item.cloneNode(true)));
-        clone.append(headingClone, listClone);
-        fragment.append(clone);
+      const items = mapData.trips.filter((trip) => trip[field].includes(value)).map((trip) => {
+        const item = document.createElement('li');
+        const start = document.createElement('time');
+        start.dateTime = trip.start;
+        start.textContent = formatDate(trip.start);
+        const dates = document.createElement('span');
+        dates.className = 'travel-popup-dates';
+        dates.append(start);
+        if (trip.start !== trip.end) {
+          const end = document.createElement('time');
+          end.dateTime = trip.end;
+          const sameYear = trip.start.slice(0, 4) === trip.end.slice(0, 4);
+          end.textContent = formatDate(trip.end, sameYear ? monthDayFormat : dateFormat);
+          dates.append(' — ', end);
+        }
+        const places = document.createElement('span');
+        places.className = 'travel-popup-places';
+        const regions = trip.places.length ? trip.places : trip.countries.map((code) => countryNames.of(code) ?? code);
+        places.textContent = regions.join(' · ');
+        item.append(dates, places);
+        return item;
       });
 
       popupTitle.textContent = label;
-      popupList.replaceChildren(fragment);
+      popupList.replaceChildren(...items);
       popupTrigger = trigger;
       popup.showModal();
     };
@@ -256,7 +225,7 @@ const formatShort = (date: string) => date.slice(5).replace('-', '.');
           return largest;
         }
       });
-      const label = target.getAttribute('name') ?? value;
+      const label = type === 'country' ? countryNames.of(value) ?? value : target.getAttribute('name') ?? value;
       const link = document.createElementNS('http://www.w3.org/2000/svg', 'a');
       link.setAttribute('href', '#travelPopup');
       link.setAttribute('role', 'button');
