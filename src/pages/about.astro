@@ -1,7 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ScreenshotWindow from '../components/ScreenshotWindow.astro';
+import earthscience from '../assets/images/earthscience.webp';
+import ksatfinder from '../assets/images/ksatfinder.webp';
+import toyokoinnfinder from '../assets/images/toyokoinnfinder.webp';
+import solarsail from '../assets/images/solarsail.webp';
+import yuri from '../assets/images/miraao.webp';
+import nea from '../assets/images/nea.webp';
+import arcom from '../assets/images/arcom.webp';
 import '../styles/content.css';
 import '../styles/about.css';
+
+const projectScreenshotSizes = '(max-width: 640px) calc(100vw - 2.25rem), 552px';
 ---
 
 <BaseLayout title="소개">
@@ -33,7 +43,8 @@ import '../styles/about.css';
         <li class="resume-item">
           <div class="resume-date">2023. 2. — 2024. 8.</div>
           <div class="resume-body"><h3>KATUSA (Korean Augmentation to the United States Army)</h3>
-            <p>미8군 본부대대 본부중대 한국군지원단 본부(8A HHBN HSC RSG HQ)에서 Cable Systems Installer-Maintainer(25L)로 복무했습니다.</p>
+            <p>미8군 본부대대 본부중대(8A HHBN HSC)에서 Cable Systems Installer-Maintainer(25L)로 복무했습니다.</p>
+            <ScreenshotWindow src={arcom} alt="Army Commendation Medal (ARCOM)" sizes={projectScreenshotSizes} showBar={false} />
           </div>
         </li>
       </ol>
@@ -45,13 +56,16 @@ import '../styles/about.css';
           <div class="resume-body">
             <h3>큐브위성급 태양돛 탐사선의 전력 기반 자세 제약에 따른 지구-화성 최소시간 전이 성능 분석</h3>
             <p>학사학위논문으로 큐브위성급 태양돛 탐사선의 지구-화성 간 3차원 전이 궤적 최적화 및 전력 조건에 의한 자세 제약이 미치는 영향을 고찰하는 연구를 진행하고 있습니다.</p>
+            <ScreenshotWindow src={solarsail} alt="2d 궤적 및 자세 프로파일" sizes={projectScreenshotSizes} showBar={false} />
           </div>
         </li>
         <li class="resume-item">
           <div class="resume-date">2026. 3. — 2026. 9.</div>
           <div class="resume-body">
             <h3>NEA 장기 동역학 분석</h3>
-            <p>Solar System Astronomy and Lab(3345.321)을 수강하며 <code>mercury6</code>를 이용한 태양계 다체 중력계 수치 적분으로 근지구 소행성의 장기 동역학을 분석하는 방법을 학습하였습니다. 이를 기반으로 2체 Lambert 문제 기반의 지구 출발–소행성 도착 궤적을 설계하고, 도착 위치 오차를 분석·보정하는 기초 연구를 진행하였습니다.</p></div>
+            <p>Solar System Astronomy and Lab(3345.321)을 수강하며 <code>mercury6</code>를 이용한 태양계 다체 중력계 수치 적분으로 근지구 소행성의 장기 동역학을 분석하는 방법을 학습하였습니다. 이를 기반으로 2체 Lambert 문제 기반의 지구 출발–소행성 도착 궤적을 설계하고, 도착 위치 오차를 분석·보정하는 기초 연구를 진행하였습니다.</p>
+            <ScreenshotWindow src={nea} alt="2002aa29까지의 접근 궤적과 거리 및 속도 변화" sizes={projectScreenshotSizes} showBar={false} />
+          </div>
         </li>
       </ol>
 
@@ -61,6 +75,7 @@ import '../styles/about.css';
           <div class="resume-date">2026. 12.</div>
           <div class="resume-body"><h3>2026년 대학연합백합회지 『대백과사전』</h3>
             <p>「소행성 697402 Ao에 의한 항성 Mira의 엄폐 가능성 분석」을 투고하였습니다.</p>
+            <ScreenshotWindow src={yuri} alt="대백과사전 투고 글 내용" sizes={projectScreenshotSizes} showBar={false} />
           </div>
         </li>
         <li class="resume-item">
@@ -68,6 +83,7 @@ import '../styles/about.css';
           <div class="resume-body">
             <h3><a href="https://github.com/shami-momo/toyokoinn-finder">토요코인 빈방 알림</a></h3>
             <p>Google Apps Script 기반으로 '토요코인' 호텔의 공실 현황을 감시해 이메일로 공지하는 프로그램을 개발했습니다.</p>
+            <ScreenshotWindow src={toyokoinnfinder} alt="숙박 일정과 지점을 고르는 토요코인 빈방 알림 설정 화면" sizes={projectScreenshotSizes} />
           </div>
         </li>
         <li class="resume-item">
@@ -75,6 +91,7 @@ import '../styles/about.css';
           <div class="resume-body">
             <h3><a href="https://ksatfinder.vercel.app/">KSATFiNDER</a></h3>
             <p>대한민국의 인공위성 및 탐사선의 실시간 정보를 시각화하는 웹사이트를 제작했습니다.</p>
+            <ScreenshotWindow src={ksatfinder} alt="지구 주변의 위성 궤적과 선택한 위성 정보를 보여주는 KSATFiNDER 화면" sizes={projectScreenshotSizes} />
           </div>
         </li>
         <li class="resume-item">
@@ -87,6 +104,7 @@ import '../styles/about.css';
           <div class="resume-date">2022. 3. — 2022. 09.</div>
           <div class="resume-body"><h3>대학수학능력시험 지구과학II 모의고사 문항 개발</h3>
             <p><a href="https://product.kyobobook.co.kr/detail/S000200090411">ORION 모의고사</a>, <a href="https://drive.google.com/file/d/1miJYRRXLxX9d23r0SudA1yvqeBO3qeKQ/view?usp=sharing">별빛너머 모의고사</a> 문항의 개발·검토에 참여하였습니다.</p>
+            <ScreenshotWindow src={earthscience} alt="별빛너머 지구과학II 모의고사 문제지 두 쪽" sizes={projectScreenshotSizes} showBar={false} />
           </div>
         </li>
         <li class="resume-item">
