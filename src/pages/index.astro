@@ -1,156 +1,66 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PhotoLightbox from '../components/PhotoLightbox.astro';
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import profileImage from '../assets/images/profile.webp';
-import { photoAsset, photos } from '../data/photos';
 import { SITE } from '../consts';
 import { formatDate, getPosts, postUrl } from '../lib/posts';
 import '../styles/home.css';
 
-const posts = (await getPosts()).slice(0, 3);
+const posts = (await getPosts()).slice(0, 4);
 const titleSlices = [
   { clip: '0 0 65%', offset: '-0.38em' },
   { clip: '33% 0 32%', offset: '0.45em' },
   { clip: '66% 0 0', offset: '-0.28em' },
 ];
-const gallerySizes = '(max-width: 480px) calc(100vw - 2.25rem), (max-width: 900px) calc((100vw - 3.75rem) / 2), (max-width: 1680px) calc((100vw - 32rem) / 2), 584px';
-const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) => {
-  const source = photoAsset(file);
-  const reduced = await Promise.all([640, 960, 1440]
-    .filter((width) => width < source.width)
-    .map((width) => getImage({ src: source, width, format: 'webp', quality: 85 })));
-  const fullSrcset = [...reduced.map((image) => `${image.src} ${image.options.width}w`), `${source.src} ${source.width}w`].join(', ');
-  const ratio = source.width / source.height;
-  const fullSizes = `(max-width: 640px) min(calc(100vw - 2.5rem), calc((100dvh - 8rem) * ${ratio})), min(88vw, 1400px, calc((100dvh - 7rem) * ${ratio}))`;
-  return { source, caption, alt, fullSrcset, fullSizes };
-}));
 ---
 
-<BaseLayout wide>
-  <div class="home-layout">
-    <div class="home-sidebar">
-      <section class="home-intro" aria-labelledby="home-title">
-        <Image class="home-profile entry-appear" src={profileImage} alt="유호준 프로필 사진" width={120} height={120} layout="fixed" priority />
-        <h1 id="home-title">
-          <span class="home-title-text">yyuuu<span class="home-title-dot">.</span>sei</span>
-          <span class="home-title-slices" aria-hidden="true">
-            {titleSlices.map(({ clip, offset }) => (
-              <span class="home-title-slice" style={`--slice-clip: ${clip}; --slice-offset: ${offset}`}>
-                yyuuu<span class="home-title-dot">.</span>sei
-              </span>
-            ))}
+<BaseLayout>
+  <section class="home-intro" aria-labelledby="home-title">
+    <Image class="home-profile entry-appear" src={profileImage} alt="유호준 프로필 사진" width={120} height={120} layout="fixed" priority />
+    <h1 id="home-title">
+      <span class="home-title-text">yyuuu<span class="home-title-dot">.</span>sei</span>
+      <span class="home-title-slices" aria-hidden="true">
+        {titleSlices.map(({ clip, offset }) => (
+          <span class="home-title-slice" style={`--slice-clip: ${clip}; --slice-offset: ${offset}`}>
+            yyuuu<span class="home-title-dot">.</span>sei
           </span>
-        </h1>
-        <div class="home-bio entry-appear" style="--entry-order: 2">
-          <p>반갑습니다, 항공우주공학을 공부하고 있는 <b>유호준</b>입니다.</p>
-          <div class="home-bio-note">
-            주로 궤도역학에 관심이 있습니다. 이곳저곳 <b>여행</b> 다니며 <b>사진</b> 찍는 것을 좋아합니다.
-            <span id="easterGateNote">&nbsp;가끔 라이브를 보러 가기도</span>
-            <form class="home-easter-quiz" id="easterGate" hidden>
-              <label for="easterGateAnswer">&nbsp;It's MyGO</label>
-              <input id="easterGateAnswer" placeholder="애옹" aria-describedby="easterGateMessage" autocomplete="off" enterkeyhint="go" required />
-              <span id="easterGateMessage" class="visually-hidden" role="status"></span>
-            </form><button class="home-easter-gate" id="easterGateOpen" type="button" aria-controls="easterGate" aria-expanded="false" aria-label="이스터에그 퀴즈">🧭</button>
-          </div>
-        </div>
-        <div class="home-contact entry-appear" style="--entry-order: 3">
-          <span class="home-contact-label">Contact</span>
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-        </div>
-      </section>
-
-      <section class="home-posts" aria-labelledby="recent-posts-title">
-        <div class="home-section-heading entry-appear" style="--entry-order: 4">
-          <h2 id="recent-posts-title">최근 글</h2>
-          <a href="/posts/">모든 글 →</a>
-        </div>
-        <ol class="home-post-list">
-          {posts.map((post, index) => (
-            <li class="entry-appear" style={`--entry-order: ${index + 5}`}>
-              <a class="post-title-link" href={postUrl(post)}>
-                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-                <span><span class="post-title-underline">{post.data.title}</span></span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <div class="home-side-links home-side-links-desktop">
-        <span>© {new Date().getFullYear()} {SITE.title}</span>
-        <a href="https://github.com/shami-momo/blog">Source</a>
+        ))}
+      </span>
+    </h1>
+    <div class="home-bio entry-appear" style="--entry-order: 2">
+      <p>반갑습니다, 항공우주공학을 공부하고 있는 <b>유호준</b>입니다.</p>
+      <div class="home-bio-note">
+        주로 궤도역학에 관심이 있습니다. 이곳저곳 <b>여행</b> 다니며 <b>사진</b> 찍는 것을 좋아합니다.
+        <span id="easterGateNote">&nbsp;가끔 라이브를 보러 가기도</span>
+        <form class="home-easter-quiz" id="easterGate" hidden>
+          <label for="easterGateAnswer">&nbsp;It's MyGO</label>
+          <input id="easterGateAnswer" placeholder="애옹" aria-describedby="easterGateMessage" autocomplete="off" enterkeyhint="go" required />
+          <span id="easterGateMessage" class="visually-hidden" role="status"></span>
+        </form><button class="home-easter-gate" id="easterGateOpen" type="button" aria-controls="easterGate" aria-expanded="false" aria-label="이스터에그 퀴즈">🧭</button>
       </div>
     </div>
-
-    <details class="home-gallery" aria-labelledby="home-gallery-title">
-      <summary class="home-section-heading home-gallery-heading">
-        <h2 id="home-gallery-title">사진 <span class="home-photo-count">{String(photos.length).padStart(2, '0')}</span></h2>
-        <span class="home-gallery-toggle"><span class="home-gallery-expand">사진 펼치기 +</span><span class="home-gallery-collapse">사진 접기 −</span></span>
-      </summary>
-      <ol class="home-photo-grid" aria-label="직접 찍은 사진 모음">
-        {galleryPhotos.map(({ source, caption, alt, fullSrcset, fullSizes }, index) => (
-          <li class="home-photo-item">
-            <button class="home-photo-trigger" type="button" data-photo data-full={source.src} data-full-srcset={fullSrcset} data-full-sizes={fullSizes} data-caption={caption} aria-label={`크게 보기: ${alt} · ${caption}`}>
-              <Image src={source} alt={alt} width={720} widths={[240, 360, 480, 720, 960, 1200]} sizes={gallerySizes} quality={85} layout="constrained" priority={index === 0} loading={index === 0 ? 'eager' : 'lazy'} />
-              <span class="home-photo-caption">{caption}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <script is:inline>
-        {
-          const gallery = document.currentScript.closest('details');
-          const summary = gallery.querySelector('summary');
-          const photos = [...gallery.querySelectorAll('.home-photo-item')];
-          const mobile = matchMedia('(max-width: 640px)');
-          const desktop = matchMedia('(min-width: 901px)');
-          const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-          const revealPhotos = () => {
-            if (!gallery.open) {
-              gallery.classList.remove('is-revealing');
-              return;
-            }
-            if (reducedMotion.matches || gallery.classList.contains('is-revealing')) return;
-
-            // The masonry columns fill down, so DOM order differs from visual order.
-            const ordered = photos.toSorted((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft);
-            ordered.forEach((photo, index) => photo.style.setProperty('--photo-delay', `${index * 32}ms`));
-            gallery.classList.add('is-revealing');
-          };
-
-          const updateGallery = () => {
-            gallery.open = !mobile.matches;
-            summary.tabIndex = mobile.matches ? 0 : -1;
-            revealPhotos();
-          };
-          updateGallery();
-          mobile.addEventListener('change', updateGallery);
-          gallery.addEventListener('toggle', revealPhotos);
-
-          let observer;
-          const observePhotos = () => {
-            observer?.disconnect();
-            observer = new IntersectionObserver((entries) => {
-              entries.forEach(({ target, isIntersecting }) => {
-                target.classList.toggle('is-outside', !isIntersecting);
-              });
-            }, { root: desktop.matches ? gallery : null });
-            photos.forEach((photo) => observer.observe(photo));
-          };
-          if ('IntersectionObserver' in window) {
-            observePhotos();
-            desktop.addEventListener('change', observePhotos);
-          }
-        }
-      </script>
-    </details>
-    <div class="home-side-links home-side-links-mobile">
-      <span>© {new Date().getFullYear()} {SITE.title}</span>
-      <a href="https://github.com/shami-momo/blog">Source</a>
+    <div class="home-contact entry-appear" style="--entry-order: 3">
+      <span class="home-contact-label">Contact</span>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </div>
-  </div>
-  <PhotoLightbox />
+  </section>
+
+  <section class="home-posts" aria-labelledby="recent-posts-title">
+    <div class="home-section-heading entry-appear" style="--entry-order: 4">
+      <h2 id="recent-posts-title">최근 글</h2>
+      <a href="/posts/">모든 글 →</a>
+    </div>
+    <ol class="home-post-list">
+      {posts.map((post, index) => (
+        <li class="entry-appear" style={`--entry-order: ${index + 5}`}>
+          <a class="post-title-link" href={postUrl(post)}>
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+            <span><span class="post-title-underline">{post.data.title}</span></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
 </BaseLayout>
 
 <script>

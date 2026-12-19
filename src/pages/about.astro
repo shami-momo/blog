@@ -8,6 +8,7 @@ import solarsail from '../assets/images/solarsail.webp';
 import yuri from '../assets/images/miraao.webp';
 import nea from '../assets/images/nea.webp';
 import arcom from '../assets/images/arcom.webp';
+import bangpick from '../assets/images/bangpick.webp';
 import '../styles/content.css';
 import '../styles/about.css';
 
@@ -25,11 +26,11 @@ const projectScreenshotSizes = '(max-width: 640px) calc(100vw - 2.25rem), 552px'
       <h2 class="entry-appear" style="--entry-order: 1">학력</h2>
       <ol class="resume-list entry-appear" style="--entry-order: 2">
         <li class="resume-item">
-          <div class="resume-date">2022. 3. — 현재</div>
+          <div class="resume-date">2022. 03. — 현재</div>
           <div class="resume-body"><h3>서울대학교 항공우주공학과</h3><p>학사과정 재학 (2027년 8월 졸업 예정)</p></div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2018. 3. — 2021. 2.</div>
+          <div class="resume-date">2018. 03. — 2021. 02.</div>
           <div class="resume-body"><h3>하나고등학교</h3></div>
         </li>
       </ol>
@@ -41,9 +42,9 @@ const projectScreenshotSizes = '(max-width: 640px) calc(100vw - 2.25rem), 552px'
           <div class="resume-body"><h3>서울대학교 SMRL (Space Mobility & Robotics Laboratory)</h3><p>서울대학교 우주 모빌리티 및 로보틱스 연구실에서 학부 인턴으로 연구를 진행하고 있습니다.</p></div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2023. 2. — 2024. 8.</div>
+          <div class="resume-date">2023. 02. — 2024. 08.</div>
           <div class="resume-body"><h3>KATUSA (Korean Augmentation to the United States Army)</h3>
-            <p>미8군 본부대대 본부중대(8A HHBN HSC)에서 Cable Systems Installer-Maintainer(25L)로 복무했습니다.</p>
+            <p>미8군 본부대대 본부중대(8A HHBN HSC)에서 Cable Systems Installer-Maintainer(25L)로 복무하였고, 부대 임무 수행에 기여한 공로로 미 육군 Army Commendation Medal(ARCOM)을 받았습니다.</p>
             <ScreenshotWindow src={arcom} alt="Army Commendation Medal (ARCOM)" sizes={projectScreenshotSizes} showBar={false} />
           </div>
         </li>
@@ -60,7 +61,7 @@ const projectScreenshotSizes = '(max-width: 640px) calc(100vw - 2.25rem), 552px'
           </div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2026. 3. — 2026. 9.</div>
+          <div class="resume-date">2026. 03. — 2026. 09.</div>
           <div class="resume-body">
             <h3>NEA 장기 동역학 분석</h3>
             <p>Solar System Astronomy and Lab(3345.321)을 수강하며 <code>mercury6</code>를 이용한 태양계 다체 중력계 수치 적분으로 근지구 소행성의 장기 동역학을 분석하는 방법을 학습하였습니다. 이를 기반으로 2체 Lambert 문제 기반의 지구 출발–소행성 도착 궤적을 설계하고, 도착 위치 오차를 분석·보정하는 기초 연구를 진행하였습니다.</p>
@@ -69,8 +70,24 @@ const projectScreenshotSizes = '(max-width: 640px) calc(100vw - 2.25rem), 552px'
         </li>
       </ol>
 
-      <h2 class="entry-appear" style="--entry-order: 7">프로젝트 및 활동</h2>
-      <ol class="resume-list entry-appear" style="--entry-order: 8">
+      <h2 class="entry-appear" style="--entry-order: 7">어학</h2>
+      <dl class="language-list entry-appear" style="--entry-order: 8">
+        <dt>한국어</dt>
+        <dd>Native</dd>
+        <dt>영어</dt>
+        <dd>
+          TEPS <b>515</b> · TOEIC <b>985</b><br />
+          <small>ILR 3 (Professional working proficiency)</small>
+        </dd>
+        <dt>일본어</dt>
+        <dd>
+          JLPT <b>N1</b><br />
+          <small>ILR 2+ (Limited working proficiency)</small>
+        </dd>
+      </dl>
+
+      <h2 class="entry-appear" style="--entry-order: 9">상세 활동 및 프로젝트</h2>
+      <ol class="resume-list entry-appear" style="--entry-order: 10">
         <li class="resume-item">
           <div class="resume-date">2026. 12.</div>
           <div class="resume-body"><h3>2026년 대학연합백합회지 『대백과사전』</h3>
@@ -90,78 +107,48 @@ const projectScreenshotSizes = '(max-width: 640px) calc(100vw - 2.25rem), 552px'
           <div class="resume-date">2026. 10.</div>
           <div class="resume-body">
             <h3><a href="https://ksatfinder.vercel.app/">KSATFiNDER</a></h3>
-            <p>대한민국의 인공위성 및 탐사선의 실시간 정보를 시각화하는 웹사이트를 제작했습니다.</p>
+            <p>대한민국의 인공위성 및 탐사선의 실시간 정보를 시각화하는 웹사이트를 개발했습니다.</p>
             <ScreenshotWindow src={ksatfinder} alt="지구 주변의 위성 궤적과 선택한 위성 정보를 보여주는 KSATFiNDER 화면" sizes={projectScreenshotSizes} />
           </div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2022. 3. — 2026. 04.</div>
-          <div class="resume-body"><h3>대학수학능력시험 지구과학II TA</h3>
-            <p><a href="https://www.sdij.com/sdn/">시대인재 N 재수종합</a>에서 TA로 근무하였고, 학원 모의고사 문항을 검토하였습니다.</p>
+          <div class="resume-date">2026. 10.</div>
+          <div class="resume-body">
+            <h3><a href="https://bang-pick.github.io/">방픽!</a></h3>
+            <p>BanG Dream! 관련 기능들을 이용할 수 있는 웹사이트를 개발했습니다.</p>
+            <ScreenshotWindow src={bangpick} alt="뱅드림 관련 유틸을 선택할 수 있는 방픽 화면" sizes={projectScreenshotSizes} />
           </div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2022. 3. — 2022. 09.</div>
+          <div class="resume-date">2022. 03. — 2026. 04.</div>
+          <div class="resume-body"><h3>대학수학능력시험 지구과학II TA</h3>
+            <p>시대인재 N 재수종합에서 TA로 근무하였고, 학원 모의고사 문항을 검토하였습니다.</p>
+          </div>
+        </li>
+        <li class="resume-item">
+          <div class="resume-date">2022. 03. — 2022. 09.</div>
           <div class="resume-body"><h3>대학수학능력시험 지구과학II 모의고사 문항 개발</h3>
-            <p><a href="https://product.kyobobook.co.kr/detail/S000200090411">ORION 모의고사</a>, <a href="https://drive.google.com/file/d/1miJYRRXLxX9d23r0SudA1yvqeBO3qeKQ/view?usp=sharing">별빛너머 모의고사</a> 문항의 개발·검토에 참여하였습니다.</p>
+            <p><a href="https://product.kyobobook.co.kr/detail/S000200090411">ORION 모의고사</a>의 개발·검토에 참여하였고, 별빛너머 모의고사를 제작하였습니다.</p>
             <ScreenshotWindow src={earthscience} alt="별빛너머 지구과학II 모의고사 문제지 두 쪽" sizes={projectScreenshotSizes} showBar={false} />
           </div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2019. 3. — 2020. 12.</div>
+          <div class="resume-date">2019. 03. — 2020. 12.</div>
           <div class="resume-body"><h3>하나고등학교 로켓 동아리 Zyrospace</h3>
             <p>로켓 동아리를 개설해 기초적인 KNSB 추진기관과 로켓 동체를 개발·시험했습니다.</p>
           </div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2017. 1. — 2020. 12.</div>
+          <div class="resume-date">2017. 01. — 2020. 12.</div>
           <div class="resume-body"><h3><a href="https://blog.naver.com/sei-and-the-world">과학 콘텐츠 기획 및 작성</a></h3>
             <p>천문·우주과학 및 항공우주공학 콘텐츠 231건(누적 조회수 30만회 이상)을 작성했으며, 11건이 네이버 메인 과학판에 소개됐습니다.</p>
           </div>
         </li>
         <li class="resume-item">
-          <div class="resume-date">2018. 5.</div>
+          <div class="resume-date">2018. 05.</div>
           <div class="resume-body">
             <h3>제3회 항공우주과학축제</h3>
             <p>제주항공우주박물관 달 사진 공모전에 참가하여 최우수상을 수상하였습니다.</p>
-          </div>
-        </li>
-      </ol>
-
-      <h2 class="entry-appear" style="--entry-order: 9">어학</h2>
-      <dl class="language-list entry-appear" style="--entry-order: 10">
-        <dt>한국어</dt>
-        <dd>Native</dd>
-        <dt>영어</dt>
-        <dd>
-          TEPS <b>515</b> · TOEIC <b>985</b><br />
-          <small>ILR 3 (Professional working proficiency)</small>
-        </dd>
-        <dt>일본어</dt>
-        <dd>
-          JLPT <b>N1</b><br />
-          <small>ILR 2+ (Limited working proficiency)</small>
-        </dd>
-      </dl>
-
-      <h2 class="entry-appear" style="--entry-order: 11">역량</h2>
-      <ol class="resume-list entry-appear" style="--entry-order: 12">
-        <li class="resume-item">
-          <div class="resume-date">프로그래밍</div>
-          <div class="resume-body">
-            <p><code>Python</code></p>
-          </div>
-        </li>
-        <li class="resume-item">
-          <div class="resume-date">해석·설계</div>
-          <div class="resume-body">
-            <p><code>Mercury6</code>, <code>Autodesk Fusion</code></p>
-          </div>
-        </li>
-        <li class="resume-item">
-          <div class="resume-date">기타</div>
-          <div class="resume-body">
-            <p><code>Adobe Photoshop, Illustrator, Lightroom</code>, <code>LaTeX</code></p>
           </div>
         </li>
       </ol>
