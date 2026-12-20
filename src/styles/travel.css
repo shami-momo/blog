@@ -27,6 +27,10 @@
   fill: var(--main-bright);
 }
 
+.world-map .visited[data-country="KR"] {
+  fill: var(--main);
+}
+
 .japan-map .prefecture.is-walked {
   fill: color-mix(in srgb, var(--main-bright) 64%, var(--bg));
 }

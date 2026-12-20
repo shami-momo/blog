@@ -20,7 +20,7 @@ interface Trip {
 }
 
 const trips = (travelData as Trip[]).toSorted((a, b) => b.start.localeCompare(a.start));
-const countries = new Set(trips.flatMap((trip) => trip.countries ?? []));
+const countries = new Set(['KR', ...trips.flatMap((trip) => trip.countries ?? [])]);
 const prefectureFields = [
   ['prefectures_passed', 1, 'is-passed'],
   ['prefectures_landed', 2, 'is-landed'],
@@ -253,7 +253,10 @@ const travelChartDatasets = [
       });
     };
 
-    mapData.countries.forEach((country) => setupArea('country', country, 'visited'));
+    mapData.countries.forEach((country) => {
+      const hasTrips = mapData.trips.some((trip) => trip.countries.includes(country));
+      setupArea('country', country, 'visited', hasTrips);
+    });
     mapData.prefectures.forEach(({ name, mapClass, clickable }) => {
       setupArea('prefecture', name, mapClass, clickable);
     });

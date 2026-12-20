@@ -29,15 +29,7 @@ const titleSlices = [
     </h1>
     <div class="home-bio entry-appear" style="--entry-order: 2">
       <p>반갑습니다, 항공우주공학을 공부하고 있는 <b>유호준</b>입니다.</p>
-      <div class="home-bio-note">
-        주로 궤도역학에 관심이 있습니다. 이곳저곳 <b>여행</b> 다니며 <b>사진</b> 찍는 것을 좋아합니다.
-        <span id="easterGateNote">&nbsp;가끔 라이브를 보러 가기도</span>
-        <form class="home-easter-quiz" id="easterGate" hidden>
-          <label for="easterGateAnswer">&nbsp;It's MyGO</label>
-          <input id="easterGateAnswer" placeholder="애옹" aria-describedby="easterGateMessage" autocomplete="off" enterkeyhint="go" required />
-          <span id="easterGateMessage" class="visually-hidden" role="status"></span>
-        </form><button class="home-easter-gate" id="easterGateOpen" type="button" aria-controls="easterGate" aria-expanded="false" aria-label="이스터에그 퀴즈">🧭</button>
-      </div>
+      <p>주로 궤도역학에 관심이 있습니다. 이곳저곳 <b>여행</b> 다니며 <b>사진</b> 찍는 것을 좋아합니다. 가끔 라이브를 보러 가기도😺</p>
     </div>
     <div class="home-contact entry-appear" style="--entry-order: 3">
       <span class="home-contact-label">Contact</span>
@@ -62,52 +54,3 @@ const titleSlices = [
     </ol>
   </section>
 </BaseLayout>
-
-<script>
-  const trigger = document.querySelector<HTMLButtonElement>('#easterGateOpen');
-  const gate = document.querySelector<HTMLFormElement>('#easterGate');
-  const note = document.querySelector<HTMLElement>('#easterGateNote');
-  const input = gate?.querySelector<HTMLInputElement>('input');
-  const message = gate?.querySelector<HTMLElement>('#easterGateMessage');
-
-  if (trigger && gate && note && input && message) {
-    const resetError = () => {
-      input.removeAttribute('aria-invalid');
-      input.placeholder = '.....';
-      message.textContent = '';
-    };
-
-    const setQuizOpen = (open: boolean) => {
-      note.hidden = open;
-      gate.hidden = !open;
-      trigger.setAttribute('aria-expanded', String(open));
-      if (open) {
-        input.value = '';
-        resetError();
-        input.focus();
-      }
-    };
-
-    trigger.addEventListener('click', () => setQuizOpen(gate.hasAttribute('hidden')));
-    gate.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || event.isComposing) return;
-      event.preventDefault();
-      setQuizOpen(false);
-      trigger.focus();
-    });
-    input.addEventListener('input', resetError);
-    gate.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (input.value.replaceAll(/\s+/g, '').toLocaleLowerCase('ko') === '!!!!!') {
-        setQuizOpen(false);
-        location.assign('/aburibinninaruyo/');
-        return;
-      }
-      input.value = '';
-      input.placeholder = '오답';
-      input.setAttribute('aria-invalid', 'true');
-      message.textContent = '땡!';
-      input.focus();
-    });
-  }
-</script>
