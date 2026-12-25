@@ -105,10 +105,11 @@ input {
 }
 
 .site {
+  --site-gutter: var(--space-5);
   width: 100%;
   max-width: var(--site-width);
   margin: 0 auto;
-  padding: var(--space-7) var(--space-5) 3.5rem;
+  padding: var(--space-7) var(--site-gutter) 3.5rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -169,10 +170,27 @@ input {
   padding-block: 0;
 }
 
-@media (min-width: 901px) {
-  html:not(:has(dialog[open])) {
-    scrollbar-gutter: stable;
+@media (width > 640px) {
+
+  .full-bleed-layout {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: clip;
   }
+
+  .full-bleed-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  .full-bleed-content > main {
+    position: relative;
+    height: 100%;
+    container-type: size;
+  }
+
+  .full-bleed-content > .footer { display: none; }
 }
 
 .topbar .toggle {
@@ -641,7 +659,7 @@ a:is([href^="http://"], [href^="https://"]):not(.travel-card):hover::after {
   }
 
   .site {
-    padding-inline: 1.125rem;
+    --site-gutter: 1.125rem;
     padding-bottom: var(--space-7);
   }
 

@@ -19,7 +19,7 @@ import '../styles/photo-lightbox.css';
 
   <script>
     const dialog = document.querySelector<HTMLDialogElement>('#photo-lightbox');
-    const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-photo]')];
+    let triggers: HTMLButtonElement[] = [];
     const image = dialog?.querySelector<HTMLImageElement>('.photo-lightbox-image');
     const caption = dialog?.querySelector<HTMLElement>('#photo-lightbox-caption');
     const count = dialog?.querySelector<HTMLElement>('.photo-lightbox-count');
@@ -56,13 +56,16 @@ import '../styles/photo-lightbox.css';
       }
     };
 
-    triggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
-      if (!dialog) return;
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const trigger = event.target.closest<HTMLButtonElement>('button[data-photo]');
+      if (!dialog || dialog.open || !trigger) return;
+      triggers = [...document.querySelectorAll<HTMLButtonElement>('button[data-photo]')];
       lastTrigger = trigger;
-      showPhoto(index);
+      showPhoto(triggers.indexOf(trigger));
       dialog.showModal();
       closeButton?.focus();
-    }));
+    });
 
     closeButton?.addEventListener('click', () => dialog?.close());
     const step = (direction: -1 | 1) => showPhoto(currentIndex + direction, direction);

@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   image?: ImageMetadata;
   type?: 'website' | 'article';
+  fullBleed?: boolean;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   description = SITE.description,
   image = SITE.socialImage,
   type = 'website',
+  fullBleed = false,
 } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -60,7 +62,7 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       })();
     </script>
   </head>
-  <body>
+  <body class:list={{ 'full-bleed-layout': fullBleed }}>
     <header class="topbar">
       <div class="site topbar-inner">
         <nav class="menu" aria-label="주요 메뉴">
@@ -87,7 +89,7 @@ const isActive = (path: string) => path === '/' ? currentPath === '/' : currentP
       </div>
     </header>
 
-    <div class="site">
+    <div class:list={['site', { 'full-bleed-content': fullBleed }]}>
       <main>
         <slot />
       </main>

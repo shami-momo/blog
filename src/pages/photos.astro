@@ -1,59 +1,143 @@
----
+﻿---
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoLightbox from '../components/PhotoLightbox.astro';
-import { Image, getImage } from 'astro:assets';
 import { photoAsset, photos } from '../data/photos';
 import '../styles/photos.css';
 
-const gallerySizes = '(max-width: 480px) calc(100vw - 2.25rem), (max-width: 640px) calc((100vw - 3rem) / 2), min(calc((100vw - 3.75rem) / 2), 354px)';
 const galleryPhotos = await Promise.all(photos.map(async ([file, caption, alt]) => {
   const source = photoAsset(file);
+  const ratio = source.width / source.height;
   const reduced = await Promise.all([640, 960, 1440]
     .filter((width) => width < source.width)
     .map((width) => getImage({ src: source, width, format: 'webp', quality: 85 })));
   const fullSrcset = [...reduced.map((image) => `${image.src} ${image.options.width}w`), `${source.src} ${source.width}w`].join(', ');
-  const ratio = source.width / source.height;
   const fullSizes = `(max-width: 640px) min(calc(100vw - 2.5rem), calc((100dvh - 8rem) * ${ratio})), min(88vw, 1400px, calc((100dvh - 7rem) * ${ratio}))`;
-  return { source, caption, alt, fullSrcset, fullSizes };
+  const mobileSize = ratio < 1 ? 'calc((100vw - 4px) / 2)' : '100vw';
+  return { source, caption, alt, ratio, fullSrcset, fullSizes, sizes: `(max-width: 640px) ${mobileSize}, 30vw` };
 }));
+const rows = Array.from({ length: Math.ceil(galleryPhotos.length / 6) }, (_, index) =>
+  galleryPhotos.slice(index * 6, index * 6 + 6),
+);
 ---
 
-<BaseLayout title="사진" description="직접 찍은 사진 모음">
-  <article class="photo-gallery">
-    <header class="page-header entry-appear">
-      <h1>사진</h1>
-    </header>
-    <ol class="photo-grid" aria-label="직접 찍은 사진 모음">
-      {galleryPhotos.map(({ source, caption, alt, fullSrcset, fullSizes }, index) => (
-        <li class="photo-item">
-          <button class="photo-trigger" type="button" data-photo data-full={source.src} data-full-srcset={fullSrcset} data-full-sizes={fullSizes} data-caption={caption} aria-label={`크게 보기: ${alt} · ${caption}`}>
-            <Image src={source} alt={alt} width={720} widths={[240, 360, 480, 720, 960, 1200]} sizes={gallerySizes} quality={85} layout="constrained" priority={index === 0} loading={index === 0 ? 'eager' : 'lazy'} />
-            <span class="photo-caption">{caption}</span>
+<BaseLayout title="사진" description="직접 찍은 사진 모음" fullBleed>
+  <h1 id="photo-title" class="visually-hidden">사진</h1>
+  <section class="photo-grid" aria-labelledby="photo-title">
+    {rows.map((row) => (
+      <div class="photo-row" style={`grid-template-columns: ${row.map(({ ratio }) => `minmax(0, ${ratio}fr)`).join(' ')}`}>
+        {row.map(({ source, caption, alt, ratio, fullSrcset, fullSizes, sizes }) => (
+          <button
+            type="button"
+            class:list={['photo-tile', { 'is-portrait': ratio < 1 }]}
+            data-photo
+            data-ratio={ratio}
+            data-full={source.src}
+            data-full-srcset={fullSrcset}
+            data-full-sizes={fullSizes}
+            data-caption={caption}
+            aria-label={`크게 보기: ${alt}, ${caption}`}
+          >
+            <Image
+              src={source}
+              alt={alt}
+              width={Math.min(960, source.width)}
+              widths={[240, 360, 480, 720, 960, 1200, 1600].filter((width) => width < source.width).concat(Math.min(2048, source.width))}
+              sizes={sizes}
+              quality={90}
+              layout="constrained"
+              loading="lazy"
+            />
+            <span class="photo-caption" aria-hidden="true">{caption}</span>
           </button>
-        </li>
-      ))}
-    </ol>
-  </article>
+        ))}
+      </div>
+    ))}
+  </section>
   <PhotoLightbox />
 </BaseLayout>
 
 <script>
-  const gallery = document.querySelector('.photo-gallery');
+  const grid = document.querySelector<HTMLElement>('.photo-grid')!;
+  const mobile = matchMedia('(max-width: 640px)');
+  const photos = [...grid.querySelectorAll<HTMLButtonElement>('[data-photo]')].map((button) => {
+    const image = button.querySelector('img')!;
+    return { button, image, sizes: image.sizes, ratio: Number(button.dataset.ratio) };
+  });
+  let lastWidth = 0;
+  let lastHeight = 0;
+  let mobileLayout = false;
 
-  if (gallery) {
-    const items = [...gallery.querySelectorAll<HTMLElement>('.photo-item')];
-    // The masonry columns fill downward, so sort by the photos' visual positions.
-    const ordered = items.toSorted((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft);
-    ordered.forEach((item, index) => item.style.setProperty('--photo-delay', `${(index + 1) * 32}ms`));
-    gallery.classList.add('is-revealing');
-
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-          target.classList.toggle('is-outside', !isIntersecting);
-        });
-      });
-      items.forEach((item) => observer.observe(item));
+  function layoutGrid() {
+    if (mobile.matches) {
+      if (mobileLayout) return;
+      mobileLayout = true;
+      lastWidth = 0;
+      const order: HTMLButtonElement[] = [];
+      let pendingPortrait: HTMLButtonElement | undefined;
+      const focused = grid.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+      for (const { button, image, sizes, ratio } of photos) {
+        image.sizes = sizes;
+        if (ratio >= 1) {
+          order.push(button);
+        } else if (pendingPortrait) {
+          order.push(pendingPortrait, button);
+          pendingPortrait = undefined;
+        } else {
+          pendingPortrait = button;
+        }
+      }
+      if (pendingPortrait) order.push(pendingPortrait);
+      grid.replaceChildren(...order);
+      focused?.focus({ preventScroll: true });
+      return;
     }
+
+    mobileLayout = false;
+    const width = grid.clientWidth;
+    const height = grid.clientHeight;
+    if (width === lastWidth && height === lastHeight) return;
+    lastWidth = width;
+    lastHeight = height;
+    const gap = Number.parseFloat(getComputedStyle(grid).gap);
+    const count = photos.length;
+    type Row = { photos: typeof photos; freeWidth: number; totalRatio: number; height: number };
+    let best: { score: number; rows: Row[] } | undefined;
+
+    // Choose the row count that most closely fits the viewport at the original photo ratios.
+    for (let rowCount = 1; rowCount <= count; rowCount++) {
+      const freeHeight = height - gap * (rowCount - 1);
+      if (freeHeight <= 0) break;
+      const rows = Array.from({ length: rowCount }, (_, index) => {
+        const row = photos.slice(Math.floor(index * count / rowCount), Math.floor((index + 1) * count / rowCount));
+        const freeWidth = width - gap * (row.length - 1);
+        const totalRatio = row.reduce((sum, photo) => sum + photo.ratio, 0);
+        return { photos: row, freeWidth, totalRatio, height: freeWidth / totalRatio };
+      });
+      if (rows.some((row) => row.freeWidth <= 0)) continue;
+      const naturalHeight = rows.reduce((sum, row) => sum + row.height, 0);
+      const score = Math.abs(Math.log(freeHeight / naturalHeight));
+      if (!best || score < best.score) best = { score, rows };
+    }
+    if (!best) return;
+
+    const focused = grid.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+    grid.style.setProperty('--grid-rows', best.rows.map((row) => `minmax(0, ${row.height}fr)`).join(' '));
+    grid.replaceChildren(...best.rows.map(({ photos, freeWidth, totalRatio }) => {
+      const row = document.createElement('div');
+      row.className = 'photo-row';
+      row.style.gridTemplateColumns = photos.map(({ ratio }) => `minmax(0, ${ratio}fr)`).join(' ');
+      for (const { button, image, ratio } of photos) {
+        image.sizes = `${Math.ceil(freeWidth * ratio / totalRatio)}px`;
+        image.loading = 'eager';
+        row.append(button);
+      }
+      return row;
+    }));
+    focused?.focus({ preventScroll: true });
   }
+
+  layoutGrid();
+  new ResizeObserver(layoutGrid).observe(grid);
+  mobile.addEventListener('change', layoutGrid);
 </script>
